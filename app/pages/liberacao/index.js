@@ -8,7 +8,7 @@ export default function DispositivosPage() {
         <title>Liberação de Dispositivos | Bank Utilities</title>
         <meta
           name="description"
-          content="Gerador de scripts para liberação de dispositivos"
+          content="Gerador de scripts para liberação de dispositivos convencional e ATM"
         />
       </Head>
 

@@ -1,8 +1,13 @@
 import React, { useState, useEffect, useRef } from "react";
-import { FileText, Info, HelpCircle } from "lucide-react";
+import Link from "next/link";
+import { FileText, Info, HelpCircle, ArrowLeft } from "lucide-react";
 import styles from "/styles/ReceiptGenerator.module.css";
 
-const CustomizableReceiptGenerator = ({ config }) => {
+const CustomizableReceiptGenerator = ({
+  config,
+  backHref = "/",
+  backLabel = "Voltar",
+}) => {
   const [isBrowser, setIsBrowser] = useState(false);
   // Estados para controlar os dados do formulário
   const [logText, setLogText] = useState("");
@@ -764,6 +769,12 @@ const CustomizableReceiptGenerator = ({ config }) => {
 
   return (
     <section className={styles.container}>
+      {backHref ? (
+        <Link href={backHref} className={styles.backLink}>
+          <ArrowLeft className={styles.backIcon} aria-hidden="true" />
+          <span>{backLabel}</span>
+        </Link>
+      ) : null}
       <div className={styles.header}>
         <h1 className={styles.title}>{config.title || "Gerar Comprovante"}</h1>
         <p className={styles.subtitle}>

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/router";
+import { ArrowLeft } from "lucide-react";
 import CustomizableReceiptGenerator from "/components/CustomizableReceiptGenerator";
 import styles from "/styles/ReceiptGenerator.module.css";
 
@@ -75,6 +77,10 @@ const ComprovantePorTipo = () => {
   if (erro) {
     return (
       <section className={styles.container}>
+        <Link href="/" className={styles.backLink}>
+          <ArrowLeft className={styles.backIcon} aria-hidden="true" />
+          <span>Voltar</span>
+        </Link>
         <p className={styles.subtitle}>{erro}</p>
         <p className={styles.noDataMessage}>
           Use uma URL como <code>/comprovante/consumo</code>,{" "}

@@ -1,18 +1,12 @@
-import Head from "next/head";
-import LiberacaoATM from "/components/LiberacaoATM";
+import { useEffect } from "react";
+import { useRouter } from "next/router";
 
-export default function ATMPage() {
-  return (
-    <>
-      <Head>
-        <title>Liberação de Dispositivos ATM | Bank Utilities</title>
-        <meta
-          name="description"
-          content="Gerador de scripts para liberação de dispositivos ATM"
-        />
-      </Head>
+export default function LiberacaoAtmRedirect() {
+  const router = useRouter();
 
-      <LiberacaoATM />
-    </>
-  );
+  useEffect(() => {
+    router.replace("/liberacao?modo=atm");
+  }, [router]);
+
+  return null;
 }
