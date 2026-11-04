@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import styles from "/styles/PopupCreator.module.css";
 import { ChevronDown } from "lucide-react";
+import IPhone13Frame from "./IPhone13Frame";
 
 const PopupCreator = () => {
   // Estados para gerenciar os valores do formulário
@@ -1164,14 +1165,13 @@ const PopupCreator = () => {
 
       {/* Preview */}
       <div className={styles.previewSection}>
-        {/* Mockup do telefone */}
-        <div className={styles.phoneMockup}>
-          <div className={styles.phoneNotch}></div>
+        {/* Mockup do iPhone 13 */}
+        <IPhone13Frame statusBarTheme="light">
           <div className={styles.phoneScreen}>
             {/* Container do Popup (tela cheia) */}
             <div className={styles.popupContainer}>{getPopupPreview()}</div>
           </div>
-        </div>
+        </IPhone13Frame>
       </div>
     </div>
   );

@@ -235,52 +235,20 @@
   margin-bottom: 16px;
 }
 
-/* Phone mockup */
-.phoneMockup {
-  width: 450px;
-  border: 10px solid #1a1a1a;
-  border-radius: 36px;
-  position: relative;
-  overflow: hidden;
-  box-shadow:
-    0 10px 15px -3px rgba(0, 0, 0, 0.1),
-    0 4px 6px -2px rgba(0, 0, 0, 0.05);
-}
-
-.phoneNotch {
-  width: 150px;
-  height: 25px;
-  background: #1a1a1a;
-  border-radius: 0 0 16px 16px;
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-}
-
+/* Tela do app dentro do IPhone13Frame (390x844) */
 .phoneScreen {
   width: 100%;
   height: 100%;
   background-color: #f5f6f8;
   overflow-y: auto;
+  padding-top: 47px; /* barra de status iOS */
+  padding-bottom: 96px; /* bottom nav + home indicator */
+  box-sizing: border-box;
+  scrollbar-width: none;
 }
 
-/* Status bar */
-.statusBar {
-  display: flex;
-  justify-content: space-between;
-  padding: 8px 16px;
-  background-color: #f5f6f8;
-  font-weight: 600;
-  font-size: 14px;
-  color: #000 !important;
-}
-
-.statusBarIcons {
-  display: flex;
-  gap: 6px;
-
+.phoneScreen::-webkit-scrollbar {
+  display: none;
 }
 
 /* App UI */
@@ -533,7 +501,8 @@
   right: 0;
   background-color: white;
   border-top: 1px solid #e5e7eb;
-  padding: 12px 0;
+  padding: 10px 0 30px; /* 30px = área do home indicator */
+  z-index: 5;
 }
 
 .navItem {

@@ -3,6 +3,7 @@ import pageStyles from "/styles/Page.module.css";
 import styles from "/styles/ScriptTester.module.css";
 import cardStyles from "/styles/CardCreator.module.css";
 import popupStyles from "/styles/PopupCreator.module.css";
+import IPhone13Frame from "./IPhone13Frame";
 
 const mapTituloFont = (id) => {
     const value = String(id || "1");
@@ -241,36 +242,21 @@ const PhoneMockup = ({ parsed }) => {
         );
     }
 
-    const now = new Date().toLocaleTimeString("pt-BR", {
-        hour: "2-digit",
-        minute: "2-digit",
-    });
-
     if (parsed.type === "popup") {
         return (
-            <div className={popupStyles.phoneMockup}>
-                <div className={popupStyles.phoneNotch}></div>
+            <IPhone13Frame statusBarTheme="light">
                 <div className={popupStyles.phoneScreen}>
                     <div className={popupStyles.popupContainer}>
                         <PopupPreview data={parsed} />
                     </div>
                 </div>
-            </div>
+            </IPhone13Frame>
         );
     }
 
     return (
-        <div className={cardStyles.phoneMockup}>
-            <div className={cardStyles.phoneNotch}></div>
+        <IPhone13Frame statusBarBg="#f5f6f8">
             <div className={cardStyles.phoneScreen}>
-                <div className={cardStyles.statusBar}>
-                    <div>{now}</div>
-                    <div className={cardStyles.statusBarIcons}>
-                        <span>•••</span>
-                        <span>📶</span>
-                        <span>🔋</span>
-                    </div>
-                </div>
 
                 <div className={cardStyles.appHeader}>
                     <div className={cardStyles.headerTop}>
@@ -374,7 +360,7 @@ const PhoneMockup = ({ parsed }) => {
                     <CardPreview data={parsed} />
                 </div>
             </div>
-        </div>
+        </IPhone13Frame>
     );
 };
 

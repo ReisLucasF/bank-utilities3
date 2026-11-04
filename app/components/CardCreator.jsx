@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import styles from "/styles/CardCreator.module.css";
 import { ChevronDown } from "lucide-react";
+import IPhone13Frame from "./IPhone13Frame";
 
 const CardCreator = () => {
   const MAX_TITULO = 25;
@@ -963,24 +964,9 @@ const CardCreator = () => {
 
       {/* Preview */}
       <div className={styles.previewSection}>
-        {/* Mockup do telefone */}
-        <div className={styles.phoneMockup}>
-          <div className={styles.phoneNotch}></div>
+        {/* Mockup do iPhone 13 */}
+        <IPhone13Frame statusBarBg="#f5f6f8">
           <div className={styles.phoneScreen}>
-            {/* Status Bar */}
-            <div className={styles.statusBar}>
-              <div>
-                {new Date().toLocaleTimeString("pt-BR", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </div>
-              <div className={styles.statusBarIcons}>
-                <span>•••</span>
-                <span>📶</span>
-                <span>🔋</span>
-              </div>
-            </div>
 
             {/* App Header - Área azul */}
             <div className={styles.appHeader}>
@@ -1311,7 +1297,7 @@ const CardCreator = () => {
               </div>
             </div>
           </div>
-        </div>
+        </IPhone13Frame>
       </div>
     </div>
   );

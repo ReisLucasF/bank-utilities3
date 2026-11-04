@@ -339,32 +339,7 @@
   margin-bottom: 16px;
 }
 
-/* Phone mockup */
-.phoneMockup {
-  width: 360px;
-  height: 750px;
-  padding-top: ;
-  border: 10px solid #1a1a1a;
-  border-radius: 36px;
-  position: relative;
-  overflow: hidden;
-  box-shadow:
-    0 10px 15px -3px rgba(0, 0, 0, 0.1),
-    0 4px 6px -2px rgba(0, 0, 0, 0.05);
-}
-
-.phoneNotch {
-  width: 140px;
-  height: 25px;
-  background: #1a1a1a;
-  border-radius: 0 0 16px 16px;
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 999999;
-}
-
+/* Tela do popup dentro do IPhone13Frame (390x844) */
 .phoneScreen {
   width: 100%;
   height: 100%;
@@ -409,8 +384,8 @@
 
 .btnFechar {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 28px;
+  right: 20px;
   font-size: 18px;
   z-index: 5;
   cursor: pointer;
