@@ -298,7 +298,7 @@ export default function Layout({ children }) {
       <footer className={styles.footer}>
         <p>
           © {new Date().getFullYear()} Bank Utilities - Todos os direitos
-          reservados. | v1.1.3
+          reservados. | v{process.env.NEXT_PUBLIC_APP_VERSION}
         </p>
       </footer>
     </div>
