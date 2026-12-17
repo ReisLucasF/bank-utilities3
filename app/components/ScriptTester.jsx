@@ -4,6 +4,8 @@ import styles from "/styles/ScriptTester.module.css";
 import cardStyles from "/styles/CardCreator.module.css";
 import popupStyles from "/styles/PopupCreator.module.css";
 import IPhone13Frame from "./IPhone13Frame";
+import Popup333Preview from "./Popup333Preview";
+import AppHomeMock from "./AppHomeMock";
 
 const mapTituloFont = (id) => {
     const value = String(id || "1");
@@ -27,7 +29,34 @@ const detectType = (text) => {
 
 const extractBase64 = (text) => {
     const match = text.match(/@str\s+varchar\(max\)\s*=\s*'([^']+)'/i);
-    return match ? match[1].trim() : "";
+    return match ? match[1].replace(/\s+/g, "") : "";
+};
+
+// Monta o data URI da imagem; retorna "" se o conteúdo não for base64 válido
+// (ex.: scripts de exemplo com o placeholder 'imagemembase64').
+const montarImagemSrc = (base64) => {
+    if (!base64) return "";
+    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4 !== 0) {
+        return "";
+    }
+    let mime = "image/png";
+    if (base64.startsWith("/9j/")) mime = "image/jpeg";
+    else if (base64.startsWith("R0lGOD")) mime = "image/gif";
+    else if (base64.startsWith("UklGR")) mime = "image/webp";
+    return `data:${mime};base64,${base64}`;
+};
+
+// Corrige cores coladas com prefixo "hashtag" (ex.: "hashtag#ffffff")
+// ou sem "#" (ex.: "ffffff").
+const normalizarCor = (valor, avisos) => {
+    if (typeof valor !== "string") return valor;
+    let cor = valor.trim();
+    if (/^hashtag/i.test(cor)) {
+        cor = cor.replace(/^hashtag/i, "");
+        avisos.add('Cores com prefixo "hashtag#" foram corrigidas para "#".');
+    }
+    if (/^[0-9A-Fa-f]{6}$/.test(cor)) cor = `#${cor}`;
+    return cor;
 };
 
 const extractNumeroAcao = (text) => {
@@ -41,20 +70,21 @@ const extractTipoLayout = (text) => {
 };
 
 const extractJson = (text) => {
-    // 1) tenta pegar JSON com escapes (\")
-    const matchEscaped = text.match(/'(\{\\"?Titulo\\"?.*?\})'/is);
-    if (matchEscaped) {
-        const normalized = matchEscaped[1].replace(/\\"/g, '"');
-        return JSON.parse(normalized);
+    // Literal SQL '...{"Titulo"...}...' — aceita espaços antes/depois do JSON,
+    // aspas escapadas (\") e aspas simples escapadas do SQL ('').
+    const match = text.match(/'\s*(\{\s*\\?"Titulo[\s\S]*?\})\s*'(?!')/i);
+    if (!match) {
+        throw new Error("Não consegui encontrar o JSON no script.");
     }
 
-    // 2) tenta pegar JSON "cru" (sem escapes), comum em scripts colados direto
-    const matchRaw = text.match(/'(\{\s*"Titulo".*\})'/is);
-    if (matchRaw) {
-        return JSON.parse(matchRaw[1]);
-    }
+    let json = match[1].replace(/''/g, "'");
+    if (/^\{\s*\\"/.test(json)) json = json.replace(/\\"/g, '"');
 
-    throw new Error("Não consegui encontrar o JSON no script.");
+    try {
+        return JSON.parse(json);
+    } catch (err) {
+        throw new Error(`JSON do script inválido: ${err.message}`);
+    }
 };
 
 const CardPreview = ({ data }) => {
@@ -158,40 +188,24 @@ const PopupPreview = ({ data }) => {
 
     if (data.layout === "333") {
         return (
-            <div
-                className={`${popupStyles.popupPreview} ${popupStyles.layout333}`}
-                style={{
-                    backgroundImage: `linear-gradient(45deg, ${data.corInicio}, ${data.corFim})`,
-                }}
-            >
-                <div
-                    className={popupStyles.btnFechar}
-                    style={{ color: data.corBtnFechar }}
-                >
-                    {data.textoBtnFechar} X
-                </div>
-                <div
-                    className={popupStyles.popupImageTop}
-                    style={{
-                        backgroundImage: data.imagemSrc ? `url(${data.imagemSrc})` : "none",
-                    }}
-                ></div>
-                <div className={popupStyles.popupContent}>
-                    <div
-                        className={popupStyles.popupTitle}
-                        style={{ color: data.corTitulo, fontSize: fontSizeTitle }}
-                    >
-                        {data.titulo || "(sem título)"}
-                    </div>
-                    <div
-                        className={popupStyles.popupSubtitle}
-                        style={{ color: data.corSubtitulo, fontSize: fontSizeSubtitle }}
-                    >
-                        {data.subtitulo || "(sem subtítulo)"}
-                    </div>
-                </div>
-                <div className={popupStyles.popupCTAWrapper}>{sharedCTA}</div>
-            </div>
+            <Popup333Preview
+                imagemSrc={data.imagemSrc}
+                icone={data.icone}
+                textoTag={data.textoTag}
+                titulo={data.titulo || "(sem título)"}
+                subtitulo={data.subtitulo || "(sem subtítulo)"}
+                textoCTA={data.textoCTA || "CTA"}
+                textoBtnFechar={data.textoBtnFechar}
+                corTitulo={data.corTitulo}
+                corSubtitulo={data.corSubtitulo}
+                corTextoCTA={data.corTextoCTA}
+                corFundoCTA={data.corFundoCTA}
+                corBordaCTA={data.corBordaCTA}
+                corInicio={data.corInicio}
+                corFim={data.corFim}
+                fontSizeTitle={fontSizeTitle}
+                fontSizeSubtitle={fontSizeSubtitle}
+            />
         );
     }
 
@@ -246,6 +260,10 @@ const PhoneMockup = ({ parsed }) => {
         return (
             <IPhone13Frame statusBarTheme="light">
                 <div className={popupStyles.phoneScreen}>
+                    {/* Interface do app por trás do popup */}
+                    <div className={cardStyles.phoneScreen}>
+                        <AppHomeMock />
+                    </div>
                     <div className={popupStyles.popupContainer}>
                         <PopupPreview data={parsed} />
                     </div>
@@ -257,108 +275,9 @@ const PhoneMockup = ({ parsed }) => {
     return (
         <IPhone13Frame statusBarBg="#f5f6f8">
             <div className={cardStyles.phoneScreen}>
-
-                <div className={cardStyles.appHeader}>
-                    <div className={cardStyles.headerTop}>
-                        <div className={cardStyles.greeting}>Olá, Fulano(a)!</div>
-                        <div className={cardStyles.headerControls}>
-                            <div className={cardStyles.headerControl}>
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="20"
-                                    height="20"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                >
-                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-                                </svg>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className={cardStyles.accountInfo}>
-                        Agência: 0001 | Conta: 09999999-1
-                    </div>
-
-                    <div className={cardStyles.balanceLabel}>Saldo</div>
-                    <div className={cardStyles.balanceInfo}>
-                        <div className={cardStyles.balanceValue}>R$ 2.138,28</div>
-                        <div className={cardStyles.balanceAction}>Ver extrato &gt;</div>
-                    </div>
-                </div>
-
-                <div className={cardStyles.quickMenu}>
-                    <div className={cardStyles.quickAccessItem}>
-                        <div className={cardStyles.quickAccessIcon}>
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className={cardStyles.icon}
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                            >
-                                <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0H5m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                            </svg>
-                        </div>
-                        <span className={cardStyles.quickAccessText}>Pix</span>
-                    </div>
-                    <div className={cardStyles.quickAccessItem}>
-                        <div className={cardStyles.quickAccessIcon}>
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className={cardStyles.icon}
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                            >
-                                <path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                        </div>
-                        <span className={cardStyles.quickAccessText}>Empréstimos</span>
-                    </div>
-                    <div className={cardStyles.quickAccessItem}>
-                        <div className={cardStyles.quickAccessIcon}>
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className={cardStyles.icon}
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                            >
-                                <path d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
-                            </svg>
-                        </div>
-                        <span className={cardStyles.quickAccessText}>Investir</span>
-                    </div>
-                    <div className={cardStyles.quickAccessItem}>
-                        <div className={cardStyles.quickAccessIcon}>
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                className={cardStyles.icon}
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                            >
-                                <path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path>
-                            </svg>
-                        </div>
-                        <span className={cardStyles.quickAccessText}>Pagar</span>
-                    </div>
-                </div>
-
-                <div className={cardStyles.appContent}>
-                    <h3 className={cardStyles.appHeading}>Destaques para você</h3>
+                <AppHomeMock>
                     <CardPreview data={parsed} />
-                </div>
+                </AppHomeMock>
             </div>
         </IPhone13Frame>
     );
@@ -369,9 +288,11 @@ export default function ScriptTester() {
     const [forcedType, setForcedType] = useState("auto");
     const [parsed, setParsed] = useState(null);
     const [error, setError] = useState("");
+    const [avisos, setAvisos] = useState([]);
 
     const handleParse = () => {
         setError("");
+        setAvisos([]);
         setParsed(null);
 
         const text = scriptText.trim();
@@ -399,53 +320,80 @@ export default function ScriptTester() {
             const payload = navegacao.Payload || {};
             const botao = itemCard.BotaoLimpar || {};
 
+            const listaAvisos = new Set();
+            const cor = (valor) => normalizarCor(valor, listaAvisos);
+            const imagemSrc = montarImagemSrc(base64);
+            if (!imagemSrc) {
+                listaAvisos.add(
+                    "A imagem do script não é um base64 válido; o preview será exibido sem imagem.",
+                );
+            }
+
             if (typeDetected === "card") {
                 setParsed({
                     type: "card",
                     numeroAcao: numeroAcao || String(itemCard.IdentificadorAcao || ""),
                     layout: layout || String(itemCard.IdTipoRecurso || ""),
-                    imagemSrc: base64 ? `data:image/png;base64,${base64}` : "",
+                    imagemSrc,
                     titulo: json.Titulo || "",
                     subtitulo: complemento.SubTitulo || "",
                     textoCTA: complemento.TextoCta || "",
-                    corTitulo: imagemFundo.CorTitulo || "#000000",
-                    corSubtitulo: imagemFundo.CorSubTitulo || "#000000",
-                    corTextoCTA: imagemFundo.CorTextoCta || "#000000",
-                    corFundoCTA: imagemFundo.CorFundoCta || "#FFFFFF",
-                    corBordaCTA: imagemFundo.CorBordaCta || "#FFFFFF",
-                    corInicio: imagemFundo.CorInicio || "#FFFFFF",
-                    corFim: imagemFundo.CorFim || "#FFFFFF",
+                    corTitulo: cor(imagemFundo.CorTitulo) || "#000000",
+                    corSubtitulo: cor(imagemFundo.CorSubTitulo) || "#000000",
+                    corTextoCTA: cor(imagemFundo.CorTextoCta) || "#000000",
+                    corFundoCTA: cor(imagemFundo.CorFundoCta) || "#FFFFFF",
+                    corBordaCTA: cor(imagemFundo.CorBordaCta) || "#FFFFFF",
+                    corInicio: cor(imagemFundo.CorInicio) || "#FFFFFF",
+                    corFim: cor(imagemFundo.CorFim) || "#FFFFFF",
                     metodo: navegacao.Metodo || "",
                     link: navegacao.Link || "",
                     codigo: navegacao.CodMensagemAlerta || "",
                     idCAT: payload.IdtCat ? String(payload.IdtCat) : "",
                 });
+                setAvisos([...listaAvisos]);
                 return;
             }
+
+            const isLayout333 =
+                (layout || String(itemCard.IdTipoRecurso || "")) === "333";
+
+            if (isLayout333) {
+                const corFechar = cor(botao.CorTexto) || "";
+                const corTextoCta = cor(imagemFundo.CorTextoCta) || "";
+                if (corFechar.toLowerCase() !== corTextoCta.toLowerCase()) {
+                    listaAvisos.add(
+                        `Regra BACEN: no layout 333 o botão fechar deve ter a mesma cor de texto da CTA (BotaoLimpar.CorTexto = ${corFechar || "vazio"}, CorTextoCta = ${corTextoCta || "vazio"}). O preview usa as cores da CTA nos dois botões.`,
+                    );
+                }
+            }
+            setAvisos([...listaAvisos]);
 
             setParsed({
                 type: "popup",
                 numeroAcao: numeroAcao || String(itemCard.IdentificadorAcao || ""),
                 layout: layout || String(itemCard.IdTipoRecurso || ""),
-                imagemSrc: base64 ? `data:image/png;base64,${base64}` : "",
+                imagemSrc,
                 titulo: json.Titulo || "",
                 subtitulo: complemento.SubTitulo || "",
                 textoCTA: complemento.TextoCta || "",
+                icone: complemento.Icone || "",
+                textoTag: complemento.TextoTag || "",
                 tamanhoTitulo: String(complemento.TamanhoTitulo || "1"),
                 tamanhoSubtitulo: String(complemento.TamanhoSubtitulo || "1"),
-                corTitulo: imagemFundo.CorTitulo || "#ffffff",
-                corSubtitulo: imagemFundo.CorSubTitulo || "#ffffff",
-                corTextoCTA: imagemFundo.CorTextoCta || "#000000",
-                corFundoCTA: imagemFundo.CorFundoCta || "#ffffff",
-                corBordaCTA: imagemFundo.CorBordaCta || "#ffffff",
-                corInicio: imagemFundo.CorInicio || "#9EEBFF",
-                corFim: imagemFundo.CorFim || "#000596",
+                // No layout 333 cor vazia = padrão do app (texto escuro)
+                corTitulo: cor(imagemFundo.CorTitulo) || (isLayout333 ? "" : "#ffffff"),
+                corSubtitulo: cor(imagemFundo.CorSubTitulo) || (isLayout333 ? "" : "#ffffff"),
+                corTextoCTA: cor(imagemFundo.CorTextoCta) || "#000000",
+                corFundoCTA: cor(imagemFundo.CorFundoCta) || "#ffffff",
+                corBordaCTA: cor(imagemFundo.CorBordaCta) || "#ffffff",
+                corInicio: cor(imagemFundo.CorInicio) || "#9EEBFF",
+                corFim: cor(imagemFundo.CorFim) || "#000596",
                 metodo: navegacao.Metodo || "",
                 link: navegacao.Link || "",
                 codigo: navegacao.CodMensagemAlerta || "",
                 idCAT: payload.IdtCat ? String(payload.IdtCat) : "",
                 textoBtnFechar: botao.Texto || "Fechar",
-                corBtnFechar: botao.CorTexto || "#ffffff",
+                corBtnFechar: cor(botao.CorTexto) || "#ffffff",
             });
         } catch (err) {
             console.error(err);
@@ -491,6 +439,13 @@ export default function ScriptTester() {
                     </div>
 
                     {error && <div className={styles.errorBox}>{error}</div>}
+                    {avisos.length > 0 && (
+                        <div className={styles.warningBox}>
+                            {avisos.map((aviso) => (
+                                <div key={aviso}>⚠ {aviso}</div>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 <div className={styles.rightColumn}>

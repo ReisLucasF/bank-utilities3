@@ -94,6 +94,19 @@
     border-radius: 10px;
 }
 
+.warningBox {
+    margin-top: 12px;
+    padding: 12px;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fde68a;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.9rem;
+}
+
 .rightColumn {
     display: flex;
     justify-content: center;

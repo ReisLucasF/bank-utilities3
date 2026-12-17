@@ -2,6 +2,9 @@ import React, { useState, useEffect, useRef } from "react";
 import styles from "/styles/PopupCreator.module.css";
 import { ChevronDown } from "lucide-react";
 import IPhone13Frame from "./IPhone13Frame";
+import AppHomeMock from "./AppHomeMock";
+import cardStyles from "/styles/CardCreator.module.css";
+import Popup333Preview, { ICONES_POPUP_333 } from "./Popup333Preview";
 
 const PopupCreator = () => {
   // Estados para gerenciar os valores do formulário
@@ -33,6 +36,11 @@ const PopupCreator = () => {
   const [statusArquivoCor, setStatusArquivoCor] = useState("");
   const [opcoesRedirecionamento, setOpcoesRedirecionamento] = useState([]);
   const [codigosLink, setCodigosLink] = useState([]);
+  // Campos exclusivos do layout 333 (Complemento.Icone / Complemento.TextoTag)
+  const [icone, setIcone] = useState("ic_base_stethoscope.svg");
+  const [iconeManual, setIconeManual] = useState("");
+  const [textoTag, setTextoTag] = useState("");
+  const [exibirTag, setExibirTag] = useState(true);
 
   // Função para verificar e ajustar campos baseado no tipo de layout
   const verificarLayout = () => {
@@ -47,6 +55,18 @@ const PopupCreator = () => {
       setCorTextoCTA("");
       setCorFundoCTA("");
       setCorBordaCTA("");
+    } else if (tipoLayout === "333") {
+      // Novo layout 333: bottom sheet branco, textos escuros e CTA azul
+      setCorInicio("#ffffff");
+      setCorFim("#ffffff");
+      setCorTitulo("");
+      setCorSubtitulo("");
+      setCorTextoCTA("#ffffff");
+      setCorFundoCTA("#1E33DE");
+      setCorBordaCTA("#1E33DE");
+      setTextoBtnFechar("Agora Não");
+      setCorBtnFechar("#ffffff");
+      setTamanhoTitulo("50");
     }
   };
 
@@ -237,19 +257,8 @@ const PopupCreator = () => {
           );
           setStatusArquivoCor("red");
           reject(new Error("Resolução da imagem muito alta para o layout 334"));
-        } else if (
-          tipoLayout === "333" &&
-          (img.width > 500 || img.height > 500)
-        ) {
-          alert(
-            "A resolução da imagem para esse tipo de layout não pode ultrapassar 500x500 pixels.",
-          );
-          setStatusArquivo(
-            "Erro: resolução da imagem muito alta para o layout 333",
-          );
-          setStatusArquivoCor("red");
-          reject(new Error("Resolução da imagem muito alta para o layout 333"));
         } else {
+          // Layout 333: imagem retangular, sem limite de 500x500
           // Verificar o tamanho do arquivo da imagem (limite de 100KB)
           const limiteTamanhoBytes = 1000 * 1024; // 100 KB em bytes
           if (imagem.size > limiteTamanhoBytes) {
@@ -296,50 +305,28 @@ const PopupCreator = () => {
           : "13pt";
 
     switch (tipoLayout) {
-      case "333": // Imagem superior
+      case "333": // Bottom sheet com imagem retangular superior
         return (
-          <div
-            className={styles.popupPreview}
-            style={{
-              backgroundImage: `linear-gradient(45deg, ${corInicio}, ${corFim})`,
-            }}
-          >
-            <div className={styles.btnFechar} style={{ color: corBtnFechar }}>
-              {textoBtnFechar} X
-            </div>
-            <div
-              className={styles.popupImageTop}
-              style={{
-                backgroundImage: imagemPreview
-                  ? `url(${imagemPreview})`
-                  : "none",
-              }}
-            ></div>
-            <div className={styles.popupContent}>
-              <div
-                className={styles.popupTitle}
-                style={{ color: corTitulo, fontSize: fontSizeTitle }}
-              >
-                {titulo}
-              </div>
-              <div
-                className={styles.popupSubtitle}
-                style={{ color: corSubtitulo, fontSize: fontSizeSubtitle }}
-              >
-                {subtitulo}
-              </div>
-            </div>
-            <div
-              className={styles.popupCTA}
-              style={{
-                color: corTextoCTA,
-                backgroundColor: corFundoCTA,
-                border: `2px solid ${corBordaCTA}`,
-              }}
-            >
-              {textoCTA}
-            </div>
-          </div>
+          <Popup333Preview
+            imagemSrc={imagemPreview}
+            icone={
+              !exibirTag ? "" : icone === "manual" ? iconeManual.trim() : icone
+            }
+            textoTag={exibirTag ? textoTag : ""}
+            titulo={titulo}
+            subtitulo={subtitulo}
+            textoCTA={textoCTA}
+            textoBtnFechar={textoBtnFechar}
+            corTitulo={corTitulo}
+            corSubtitulo={corSubtitulo}
+            corTextoCTA={corTextoCTA}
+            corFundoCTA={corFundoCTA}
+            corBordaCTA={corBordaCTA}
+            corInicio={corInicio}
+            corFim={corFim}
+            fontSizeTitle={fontSizeTitle}
+            fontSizeSubtitle={fontSizeSubtitle}
+          />
         );
 
       case "334": // Imagem inferior
@@ -440,6 +427,16 @@ const PopupCreator = () => {
       return;
     }
 
+    if (tipoLayout === "333" && exibirTag) {
+      const iconeEscolhido = icone === "manual" ? iconeManual.trim() : icone;
+      if (!iconeEscolhido && !textoTag.trim()) {
+        alert(
+          'A tag está ativada, mas sem ícone e sem texto. Preencha ao menos um deles ou desmarque "Exibir tag com ícone".',
+        );
+        return;
+      }
+    }
+
     // Modificar esta parte para usar .then() e .catch() adequadamente
     verificarResolucaoImagem(imagem)
       .then(() => {
@@ -496,6 +493,22 @@ const PopupCreator = () => {
         if (tamanhoSubtitulo === "28") setTamanhoSubtitulo = "2";
         else if (tamanhoSubtitulo === "32") setTamanhoSubtitulo = "3";
 
+        // Campos do Complemento exclusivos do layout 333 (ícone + tag)
+        let iconeFinal = "";
+        let complementoIcone = '"Icone":"",';
+        if (tipoLayout === "333") {
+          // Tag desativada: envia Icone e TextoTag vazios
+          let textoTagFinal = "";
+          if (exibirTag) {
+            iconeFinal = icone === "manual" ? iconeManual.trim() : icone;
+            if (iconeFinal && !iconeFinal.toLowerCase().endsWith(".svg")) {
+              iconeFinal = `${iconeFinal}.svg`;
+            }
+            textoTagFinal = textoTag.trim();
+          }
+          complementoIcone = `"Icone":"${iconeFinal}","TextoTag":"${textoTagFinal}",`;
+        }
+
         setStatusArquivo("Gerando script...");
         setStatusArquivoCor("blue");
 
@@ -536,7 +549,12 @@ const PopupCreator = () => {
                 .replace("${tamanhotitulo}", setTamanhoTitulo)
                 .replace("${tamanhosubtitulo}", setTamanhoSubtitulo)
                 .replace("${textoBotaoFechar}", textoBtnFechar)
-                .replace("${corBotaoFechar}", corBtnFechar);
+                // Layout 333 (regra BACEN): botão fechar com as mesmas cores da CTA
+                .replace(
+                  "${corBotaoFechar}",
+                  tipoLayout === "333" ? corTextoCTA : corBtnFechar,
+                )
+                .replace("${complementoIcone}", () => complementoIcone);
 
               // Criar e baixar o arquivo
               const blob = new Blob([script], { type: "text/plain" });
@@ -674,8 +692,8 @@ const PopupCreator = () => {
                     POPUP COM IMAGEM LIVRE (TEXTOS JÁ FIXOS NA IMAGEM)
                   </option>
                   <option value="333">
-                    POPUP COM IMAGEM SUPERIOR - TÍTULO, SUBTÍTULO, TEXTO CTA
-                    (BOTÃO)
+                    POPUP COM IMAGEM SUPERIOR (RETANGULAR) - TAG COM ÍCONE,
+                    TÍTULO, SUBTÍTULO, TEXTO CTA (BOTÃO)
                   </option>
                   <option value="334">
                     POPUP COM IMAGEM INFERIOR - TÍTULO, SUBTÍTULO, TEXTO CTA
@@ -701,6 +719,75 @@ const PopupCreator = () => {
 
             {secaoAberta.conteudoEstilo && (
               <div className={styles.accordionContent}>
+                {/* Tag e Ícone (somente layout 333) */}
+                {tipoLayout === "333" && (
+                  <div className={styles.contentSection}>
+                    <h4 className={styles.contentSectionTitle}>Tag e Ícone</h4>
+                    <label className={styles.checkboxLabel}>
+                      <input
+                        type="checkbox"
+                        checked={exibirTag}
+                        onChange={(e) => setExibirTag(e.target.checked)}
+                      />
+                      Exibir tag com ícone
+                    </label>
+                    {exibirTag && (
+                      <div className={styles.formGrid}>
+                        <div className={styles.formGroup}>
+                          <label htmlFor="icone" className={styles.formLabel}>
+                            Ícone
+                          </label>
+                          <select
+                            id="icone"
+                            className={styles.formSelect}
+                            value={icone}
+                            onChange={(e) => setIcone(e.target.value)}
+                          >
+                            <option value="">Sem ícone</option>
+                            {ICONES_POPUP_333.map((opcao) => (
+                              <option key={opcao.value} value={opcao.value}>
+                                {opcao.value.replace(".svg", "")} -{" "}
+                                {opcao.label}
+                              </option>
+                            ))}
+                            <option value="manual">
+                              Inserir ícone manualmente
+                            </option>
+                          </select>
+                          {icone === "manual" && (
+                            <div className={styles.manualInputContainer}>
+                              <input
+                                type="text"
+                                id="manualIconeInput"
+                                placeholder="ic_base_nome_do_icone"
+                                className={styles.formInput}
+                                value={iconeManual}
+                                onChange={(e) => setIconeManual(e.target.value)}
+                              />
+                            </div>
+                          )}
+                        </div>
+                        <div className={styles.formGroup}>
+                          <label
+                            htmlFor="textoTag"
+                            className={styles.formLabel}
+                          >
+                            Texto da Tag
+                          </label>
+                          <input
+                            type="text"
+                            id="textoTag"
+                            className={styles.formInput}
+                            placeholder="Meu+ Família"
+                            value={textoTag}
+                            onChange={(e) => setTextoTag(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {/* Título */}
                 <div
                   className={styles.contentSection}
@@ -996,32 +1083,43 @@ const PopupCreator = () => {
                         onChange={(e) => setTextoBtnFechar(e.target.value)}
                       />
                     </div>
-                    <div className={styles.formGroup}>
-                      <label
-                        htmlFor="corBtnFechar"
-                        className={styles.formLabel}
-                      >
-                        Cor do Texto
-                      </label>
-                      <div className={styles.colorInputWrapper}>
-                        <input
-                          type="color"
-                          id="corBtnFecharColor"
-                          value={corBtnFechar}
-                          onChange={(e) => setCorBtnFechar(e.target.value)}
-                          className={styles.colorPicker}
-                          ref={corBtnFecharRef}
-                        />
-                        <input
-                          type="text"
-                          id="corBtnFechar"
-                          className={styles.colorInput}
-                          placeholder="#ffffff"
-                          value={corBtnFechar}
-                          onChange={(e) => setCorBtnFechar(e.target.value)}
-                        />
+                    {tipoLayout === "333" ? (
+                      <div className={styles.formGroup}>
+                        <span className={styles.formLabel}>Cores</span>
+                        <p className={styles.helperText}>
+                          Regra BACEN: neste layout o botão fechar usa
+                          obrigatoriamente as mesmas cores de texto, fundo e
+                          borda da CTA.
+                        </p>
                       </div>
-                    </div>
+                    ) : (
+                      <div className={styles.formGroup}>
+                        <label
+                          htmlFor="corBtnFechar"
+                          className={styles.formLabel}
+                        >
+                          Cor do Texto
+                        </label>
+                        <div className={styles.colorInputWrapper}>
+                          <input
+                            type="color"
+                            id="corBtnFecharColor"
+                            value={corBtnFechar}
+                            onChange={(e) => setCorBtnFechar(e.target.value)}
+                            className={styles.colorPicker}
+                            ref={corBtnFecharRef}
+                          />
+                          <input
+                            type="text"
+                            id="corBtnFechar"
+                            className={styles.colorInput}
+                            placeholder="#ffffff"
+                            value={corBtnFechar}
+                            onChange={(e) => setCorBtnFechar(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1168,6 +1266,10 @@ const PopupCreator = () => {
         {/* Mockup do iPhone 13 */}
         <IPhone13Frame statusBarTheme="light">
           <div className={styles.phoneScreen}>
+            {/* Interface do app por trás do popup */}
+            <div className={cardStyles.phoneScreen}>
+              <AppHomeMock />
+            </div>
             {/* Container do Popup (tela cheia) */}
             <div className={styles.popupContainer}>{getPopupPreview()}</div>
           </div>
