@@ -4,7 +4,7 @@ import { ChevronDown } from "lucide-react";
 import IPhone13Frame from "./IPhone13Frame";
 import AppHomeMock from "./AppHomeMock";
 import cardStyles from "/styles/CardCreator.module.css";
-import Popup333Preview, { ICONES_POPUP_333 } from "./Popup333Preview";
+import Popup333Preview, { useIconesPopup333 } from "./Popup333Preview";
 
 const PopupCreator = () => {
   // Estados para gerenciar os valores do formulário
@@ -41,6 +41,7 @@ const PopupCreator = () => {
   const [iconeManual, setIconeManual] = useState("");
   const [textoTag, setTextoTag] = useState("");
   const [exibirTag, setExibirTag] = useState(true);
+  const bibliotecaIcones = useIconesPopup333(); // public/icones-popup/icones.json
 
   // Função para verificar e ajustar campos baseado no tipo de layout
   const verificarLayout = () => {
@@ -501,7 +502,8 @@ const PopupCreator = () => {
           let textoTagFinal = "";
           if (exibirTag) {
             iconeFinal = icone === "manual" ? iconeManual.trim() : icone;
-            if (iconeFinal && !iconeFinal.toLowerCase().endsWith(".svg")) {
+            // Sem extensão: assume .svg (padrão da lib de ícones do app)
+            if (iconeFinal && !/\.(svg|png)$/i.test(iconeFinal)) {
               iconeFinal = `${iconeFinal}.svg`;
             }
             textoTagFinal = textoTag.trim();
@@ -744,12 +746,18 @@ const PopupCreator = () => {
                             onChange={(e) => setIcone(e.target.value)}
                           >
                             <option value="">Sem ícone</option>
-                            {ICONES_POPUP_333.map((opcao) => (
-                              <option key={opcao.value} value={opcao.value}>
-                                {opcao.value.replace(".svg", "")} -{" "}
-                                {opcao.label}
+                            {bibliotecaIcones.map((opcao) => (
+                              <option key={opcao.nome} value={opcao.nome}>
+                                {opcao.nome.replace(/\.(svg|png)$/i, "")} -{" "}
+                                {opcao.descricao}
                               </option>
                             ))}
+                            {/* Ícone salvo que não está (ou ainda não carregou) na biblioteca */}
+                            {icone &&
+                              icone !== "manual" &&
+                              !bibliotecaIcones.some(
+                                (i) => i.nome === icone,
+                              ) && <option value={icone}>{icone}</option>}
                             <option value="manual">
                               Inserir ícone manualmente
                             </option>

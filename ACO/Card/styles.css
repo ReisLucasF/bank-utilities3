@@ -1,0 +1,742 @@
+:root {
+    --primary-color: #0047ff;
+    --primary-hover: #0035c9;
+    --bg-light: #f5f6f8;
+    --text-light: #4a5568;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background-color: var(--bg-light);
+    color: var(--text-light);
+}
+
+.contentContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+@media (min-width: 1024px) {
+    .contentContainer {
+        flex-direction: row;
+    }
+
+    .formSection {
+        width: 50%;
+    }
+
+    .previewSection {
+        width: 50%;
+    }
+}
+
+/* Formulário */
+.formSection {
+    background-color: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    padding: 24px;
+}
+
+.formCard {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* Accordion */
+.accordionItem {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.accordionHeader {
+    width: 100%;
+    color: #000000;
+    background-color: #f8f9fa;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+    cursor: pointer;
+    border: none;
+    padding: 12px 16px;
+    transition: background-color 0.3s;
+}
+
+.accordionHeader:hover {
+    background-color: #edf2f7;
+}
+
+.accordionTitle {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #4a5568;
+}
+
+.accordionIcon {
+    transition: transform 0.3s;
+}
+
+.rotated {
+    transform: rotate(180deg);
+}
+
+.accordionContent {
+    padding: 16px 20px;
+    background-color: #fff;
+}
+
+/* Form elements */
+.formGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+@media (min-width: 768px) {
+    .formGrid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.formGroup {
+    display: flex;
+    flex-direction: column;
+}
+
+.formLabel {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #4a5568;
+    margin-bottom: 4px;
+}
+
+.formInput,
+.formSelect {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e0;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+    .formInput:focus,
+    .formSelect:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+    }
+
+.fileUploadContainer {
+    display: flex;
+    align-items: center;
+}
+
+.fileUploadButton {
+    display: block;
+    width: 100%;
+    padding: 8px 12px;
+    background-color: var(--primary-color);
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+    .fileUploadButton:hover {
+        background-color: var(--primary-hover);
+    }
+
+.fileInput {
+    display: none;
+}
+
+.statusArquivo {
+    display: block;
+    font-size: 0.75rem;
+    margin-top: 4px;
+}
+
+.colorInputContainer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.colorPicker {
+    width: 32px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    padding: 0;
+    border: solid 1px #bdbdbd;
+}
+
+    .colorPicker::-webkit-color-swatch-wrapper {
+        padding: 0;
+    }
+
+    .colorPicker::-webkit-color-swatch {
+        border: none;
+        border-radius: 4px;
+    }
+
+.manualInputContainer {
+    margin-top: 8px;
+}
+
+.linkContainer {
+    display: flex;
+    flex-direction: column;
+}
+
+.actionButtonContainer {
+    margin-top: 16px;
+    display: flex;
+}
+
+.btnEnviarAPI {
+    width: 100%;
+    background-color: var(--primary-color);
+    color: #fff;
+    font-weight: 500;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+    .btnEnviarAPI:hover {
+        background-color: var(--primary-hover);
+    }
+
+/* Preview */
+.previewSection {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.previewTitle {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #4a5568;
+    margin-bottom: 16px;
+}
+
+/* ===== Mockup iPhone 13 (porta do IPhone13Frame do app React) ===== */
+/* Tela interna fixa em 390x844; o aparelho é reduzido via transform (script.js). */
+.iphone13Outer {
+    position: relative;
+    width: 100%;
+    max-width: 436px;
+    height: 876px;
+    margin: 0 auto;
+}
+
+.iphone13Device,
+.iphone13Bezel,
+.iphone13StatusBar,
+.iphone13StatusLeft,
+.iphone13StatusRight {
+    box-sizing: border-box;
+}
+
+.iphone13Device {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 422px;
+    height: 876px;
+    transform: translateX(-50%);
+    transform-origin: top center;
+    border-radius: 63px;
+    padding: 4px;
+    background: linear-gradient(135deg, #3a3d44 0%, #1f2126 18%, #2c2f35 50%, #1a1c20 82%, #3a3d44 100%);
+    box-shadow: 0 0 0 1px #0b0c0e, inset 0 0 1px 1px rgba(255, 255, 255, 0.12), 0 30px 60px -20px rgba(0, 0, 0, 0.45), 0 12px 24px -12px rgba(0, 0, 0, 0.35);
+}
+
+.iphone13Bezel {
+    width: 100%;
+    height: 100%;
+    background: #000;
+    border-radius: 59px;
+    padding: 12px;
+}
+
+.iphone13Screen {
+    position: relative;
+    width: 390px;
+    height: 844px;
+    overflow: hidden;
+    border-radius: 47.33px;
+    background: #fff;
+    isolation: isolate;
+}
+
+.iphone13StatusBar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 47px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000000;
+    pointer-events: none;
+    color: #000;
+    font-family: -apple-system, "SF Pro Text", BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.iphone13StatusLeft {
+    width: 108px;
+    text-align: center;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    padding-top: 3px;
+    padding-left: 6px;
+}
+
+.iphone13StatusRight {
+    width: 108px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding-top: 3px;
+    padding-right: 6px;
+}
+
+.iphone13Notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000001;
+    pointer-events: none;
+}
+
+.iphone13HomeIndicator {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 134px;
+    height: 5px;
+    border-radius: 3px;
+    background: #000;
+    z-index: 1000000;
+    pointer-events: none;
+}
+
+/* Ícones brancos (ex.: popup com fundo escuro) */
+.iphone13Light .iphone13StatusBar {
+    color: #fff;
+}
+
+.iphone13Light .iphone13HomeIndicator {
+    background: #fff;
+}
+
+.iphone13Btn {
+    position: absolute;
+    width: 3px;
+    background: linear-gradient(90deg, #15171a, #34373d 50%, #15171a);
+}
+
+.iphone13BtnSilent,
+.iphone13BtnVolUp,
+.iphone13BtnVolDown {
+    left: -3px;
+    border-radius: 2px 0 0 2px;
+}
+
+.iphone13BtnSilent { top: 150px; height: 30px; }
+.iphone13BtnVolUp { top: 212px; height: 62px; }
+.iphone13BtnVolDown { top: 288px; height: 62px; }
+
+.iphone13BtnPower {
+    right: -3px;
+    top: 240px;
+    height: 100px;
+    border-radius: 0 2px 2px 0;
+}
+
+/* ===== Tela do app (mesmo estilo do app React) ===== */
+/* Tela do app dentro do IPhone13Frame (390x844) */
+.phoneScreen {
+    width: 100%;
+    height: 100%;
+    background-color: #f5f6f8;
+    overflow-y: auto;
+    padding-top: 47px; /* barra de status iOS */
+    padding-bottom: 96px; /* bottom nav + home indicator */
+    box-sizing: border-box;
+    scrollbar-width: none;
+}
+
+.phoneScreen::-webkit-scrollbar {
+    display: none;
+}
+
+/* App UI */
+.appHeader {
+    background-color: #0047ff;
+    color: #fff;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    margin: 1rem;
+    border-radius: 1rem;
+}
+
+.headerTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.greeting {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.headerControls {
+    display: flex;
+    gap: 12px;
+}
+
+.headerControl {
+    width: 40px;
+    height: 40px;
+    background-color: rgba(255, 255, 255, 0.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.accountInfo {
+    font-size: 0.8rem;
+    opacity: 0.8;
+    margin-bottom: 16px;
+}
+
+.balanceLabel {
+    font-size: 0.8rem;
+    margin-bottom: 4px;
+}
+
+.balanceInfo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.balanceValue {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.balanceAction {
+    color: white;
+    font-size: 0.9rem;
+}
+
+.backIcon {
+    width: 20px;
+    height: 20px;
+    margin-right: 8px;
+}
+
+.appContent {
+    padding: 16px;
+}
+
+.appHeading {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 12px;
+    display: none;
+    /* Escondendo este título pois não aparece na imagem */
+}
+
+/* Quick access menu */
+.quickMenu {
+    display: flex;
+    justify-content: space-around;
+    padding: 12px;
+    margin: 8px 0;
+}
+
+/* Card Preview - PRESERVADO */
+.cardPreview {
+    display: flex;
+    overflow: hidden;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    height: 120px;
+    min-height: 120px;
+    position: relative;
+}
+
+.layoutEsquerda {
+    flex-direction: row;
+}
+
+.layoutDireita {
+    flex-direction: row-reverse;
+}
+
+.layoutEsquerda .cardPreviewContent {
+    margin-left: 6.5rem;
+}
+
+.layoutDireita .cardPreviewContent {
+    margin-right: auto;
+}
+
+.cardPreviewIMG {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: left center;
+    z-index: 1;
+}
+
+.cardPreviewContent {
+    position: relative;
+    z-index: 2;
+    width: 60%;
+    flex: 1;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+}
+
+.tituloPreview {
+    font-weight: 600;
+    font-size: 0.875rem;
+    word-break: break-word;
+}
+
+.subtituloPreview {
+    font-size: 0.75rem;
+    margin-bottom: 4px;
+    word-break: break-word;
+}
+
+.textoCTAPreview {
+    font-size: 0.75rem;
+    display: inline-block;
+    padding: 4px 6px;
+    border-radius: 8px;
+    width: fit-content;
+    max-width: 100%;
+    white-space: normal;
+    word-break: break-word;
+}
+
+/* App cards */
+.appCardWhite {
+    background-color: #fff;
+    color: #1f2937;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    margin-bottom: 12px;
+}
+
+.appCardHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.appCardTitle {
+    font-size: 0.875rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.appCardValue {
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.appCardButton {
+    color: #0047ff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+/* Quick access grid */
+.quickAccessGrid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.quickAccessItem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: #ffffff;
+    border-radius: 1rem;
+    justify-content: center;
+    width: 5rem;
+    height: 5rem;
+}
+
+.quickAccessIcon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.icon {
+    width: 20px;
+    height: 20px;
+    color: #0047ff;
+}
+
+.quickAccessText {
+    font-size: 0.75rem;
+    color: #000;
+}
+
+/* Bottom navigation */
+.bottomNav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: white;
+    border-top: 1px solid #e5e7eb;
+    padding: 10px 0 30px; /* 30px = área do home indicator */
+    z-index: 5;
+}
+
+.navItem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.75rem;
+}
+
+.navIcon {
+    margin-bottom: 4px;
+}
+
+.navItem.active {
+    color: #0047ff;
+}
+
+.navItem:not(.active) {
+    color: #9ca3af;
+}
+
+/* Modal de status */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+}
+
+.modalContent {
+    background-color: white;
+    padding: 24px;
+    border-radius: 12px;
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+}
+
+.modalTitle {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+.modalMessage {
+    margin-bottom: 24px;
+}
+
+.modalButton {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+    .modalButton:hover {
+        background-color: var(--primary-hover);
+    }
+
+.loadingSpinner {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: white;
+    animation: spin 1s ease-in-out infinite;
+    margin-right: 8px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.btnLoading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

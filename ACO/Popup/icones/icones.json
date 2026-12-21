@@ -1,0 +1,32 @@
+[
+  {
+    "nome": "ic_base_help_circle.svg",
+    "descricao": "Ajuda",
+    "caminho": "ic_base_help_circle.svg"
+  },
+  {
+    "nome": "ic_base_check_verified_blue.svg",
+    "descricao": "Verificado",
+    "caminho": "ic_base_check_verified_blue.svg"
+  },
+  {
+    "nome": "ic_base_stethoscope.svg",
+    "descricao": "Estetoscópio",
+    "caminho": "ic_base_stethoscope.svg"
+  },
+  {
+    "nome": "ic_base_ticket_03.svg",
+    "descricao": "Ticket",
+    "caminho": "ic_base_ticket_03.svg"
+  },
+  {
+    "nome": "ic_base_paw.svg",
+    "descricao": "Pata (pet)",
+    "caminho": "ic_base_paw.svg"
+  },
+  {
+    "nome": "ic_base_brain_02.svg",
+    "descricao": "Cérebro",
+    "caminho": "ic_base_brain_02.svg"
+  }
+]

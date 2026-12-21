@@ -1,42 +1,67 @@
-import React from "react";
-import {
-  BadgeCheck,
-  Brain,
-  CircleHelp,
-  ImageIcon,
-  PawPrint,
-  Stethoscope,
-  Ticket,
-} from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ImageIcon } from "lucide-react";
 import styles from "/styles/PopupCreator.module.css";
 
-// Catálogo de ícones da lib do app (layout 333 - campo Complemento.Icone).
-// O preview usa um ícone equivalente do lucide apenas para visualização.
-export const ICONES_POPUP_333 = [
-  {
-    value: "ic_base_help_circle.svg",
-    label: "Ajuda (help circle)",
-    Icon: CircleHelp,
-  },
-  {
-    value: "ic_base_check_verified_blue.svg",
-    label: "Verificado (check verified)",
-    Icon: BadgeCheck,
-  },
-  {
-    value: "ic_base_stethoscope.svg",
-    label: "Estetoscópio",
-    Icon: Stethoscope,
-  },
-  { value: "ic_base_ticket_03.svg", label: "Ticket", Icon: Ticket },
-  { value: "ic_base_paw.svg", label: "Pata (pet)", Icon: PawPrint },
-  { value: "ic_base_brain_02.svg", label: "Cérebro", Icon: Brain },
-];
+// Biblioteca de ícones do layout 333 (campo Complemento.Icone).
+// Para adicionar um ícone: coloque o .svg/.png em public/icones-popup/ e
+// acrescente uma entrada em public/icones-popup/icones.json:
+//   { "nome": "ic_base_xxx.svg", "descricao": "Texto do select", "caminho": "ic_base_xxx.svg" }
+// - nome: valor gravado em Complemento.Icone (nome do arquivo na lib do app)
+// - caminho: imagem usada só no preview (relativa à pasta, ou URL/caminho absoluto)
+export const PASTA_ICONES_POPUP_333 = "/icones-popup/";
 
-const getIconComponent = (icone) => {
-  if (!icone) return null;
-  const encontrado = ICONES_POPUP_333.find((i) => i.value === icone);
-  return encontrado ? encontrado.Icon : ImageIcon;
+let cacheIcones = null; // Promise compartilhada entre gerador e testador
+
+const resolverCaminho = (caminho) =>
+  /^(https?:|data:|\/)/i.test(caminho)
+    ? caminho
+    : `${PASTA_ICONES_POPUP_333}${caminho}`;
+
+export const carregarIconesPopup333 = () => {
+  if (!cacheIcones) {
+    cacheIcones = fetch(`${PASTA_ICONES_POPUP_333}icones.json`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`icones.json: HTTP ${r.status}`);
+        return r.json();
+      })
+      .then((lista) =>
+        (Array.isArray(lista) ? lista : [])
+          .filter((i) => i && i.nome)
+          .map((i) => ({
+            nome: i.nome,
+            descricao: i.descricao || i.nome,
+            src: i.caminho ? resolverCaminho(i.caminho) : "",
+          })),
+      )
+      .catch((err) => {
+        console.error("Erro ao carregar a biblioteca de ícones:", err);
+        cacheIcones = null; // permite tentar de novo
+        return [];
+      });
+  }
+  return cacheIcones;
+};
+
+export const useIconesPopup333 = () => {
+  const [icones, setIcones] = useState([]);
+  useEffect(() => {
+    let ativo = true;
+    carregarIconesPopup333().then((lista) => ativo && setIcones(lista));
+    return () => {
+      ativo = false;
+    };
+  }, []);
+  return icones;
+};
+
+// Ícone da tag com tamanho fixo (definido no CSS), seja SVG ou PNG.
+// Nome fora da biblioteca (ex.: digitado manualmente) mostra um ícone genérico.
+const IconeTag = ({ icone, biblioteca }) => {
+  const item = biblioteca.find((i) => i.nome === icone);
+  if (item && item.src) {
+    return <img src={item.src} alt="" className={styles.popup333TagIcon} />;
+  }
+  return <ImageIcon className={styles.popup333TagIcon} strokeWidth={2} />;
 };
 
 /**
@@ -61,8 +86,8 @@ const Popup333Preview = ({
   fontSizeTitle,
   fontSizeSubtitle,
 }) => {
-  const Icon = getIconComponent(icone);
-  const mostrarTag = Boolean(Icon || textoTag);
+  const biblioteca = useIconesPopup333();
+  const mostrarTag = Boolean(icone || textoTag);
   const estiloBotao = {
     color: corTextoCTA || "#ffffff",
     backgroundColor: corFundoCTA || "#1E33DE",
@@ -88,7 +113,7 @@ const Popup333Preview = ({
         <div className={styles.popup333Body}>
           {mostrarTag && (
             <div className={styles.popup333Tag}>
-              {Icon && <Icon size={20} strokeWidth={2} />}
+              {icone && <IconeTag icone={icone} biblioteca={biblioteca} />}
               {textoTag && <span>{textoTag}</span>}
             </div>
           )}

@@ -584,6 +584,14 @@
   margin-bottom: 14px;
 }
 
+/* Ícone da tag: tamanho fixo para qualquer SVG/PNG da biblioteca */
+.popup333TagIcon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
 .popup333Title {
   font-weight: 700;
   line-height: 1.2;
