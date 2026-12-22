@@ -13,6 +13,13 @@
     <div class="contentContainer">
         <div class="formSection">
             <input type="hidden" id="hdfAcao" />
+            <!-- Importar um script já gerado (.txt) para editar: preenche o formulário e o preview -->
+            <div id="importarFaixa" class="importarFaixa">
+                <svg class="importarFaixaIcone" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg>
+                <div id="importarFaixaTexto" class="importarFaixaTexto">Editar a partir de um script já gerado</div>
+                <button type="button" id="btnAbrirImportar" class="importarFaixaBotao">Importar .txt</button>
+            </div>
+            <div id="importarAvisos" class="importarAvisos" style="display: none"></div>
             <div class="accordionItem">
                 <button type="button"
                     class="accordionHeader active"
@@ -632,6 +639,29 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: importar script já gerado (.txt) -->
+    <div id="importarModal" class="importarOverlay" style="display: none">
+        <div class="importarModal" role="dialog" aria-modal="true" aria-labelledby="importarTitulo">
+            <div class="importarModalTopo">
+                <h3 id="importarTitulo" class="importarModalTitulo">Importar script de Card</h3>
+                <button type="button" id="btnFecharImportar" class="importarFechar" aria-label="Fechar">&times;</button>
+            </div>
+            <div id="importarDropzone" class="importarDropzone" tabindex="0">
+                <svg class="importarDropzoneIcone" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg>
+                <span id="importarDropzoneTexto">Arraste o .txt aqui ou <u>clique para escolher</u></span>
+                <input type="file" id="importarArquivo" accept=".txt,.sql,text/plain" style="display: none" />
+            </div>
+            <label for="importarConteudo" class="importarRotulo">ou cole o conteúdo do script</label>
+            <textarea id="importarConteudo" class="importarTextarea" spellcheck="false" placeholder="-- substituindo ação ... DELETE ... INSERT INTO ..."></textarea>
+            <div id="importarErro" class="importarErro" style="display: none"></div>
+            <p class="importarNota">Os campos atuais do formulário serão substituídos pelos do script.</p>
+            <div class="importarAcoes">
+                <button type="button" id="btnCancelarImportar" class="importarBotaoSecundario">Cancelar</button>
+                <button type="button" id="btnConfirmarImportar" class="importarBotaoPrimario">Importar e editar</button>
             </div>
         </div>
     </div>

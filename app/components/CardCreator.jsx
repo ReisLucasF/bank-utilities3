@@ -3,6 +3,10 @@ import styles from "/styles/CardCreator.module.css";
 import { ChevronDown } from "lucide-react";
 import IPhone13Frame from "./IPhone13Frame";
 import AppHomeMock from "./AppHomeMock";
+import ImportarScript from "./ImportarScript";
+import { base64ParaArquivo, mapearNavegacao } from "./scriptAcaoParser";
+
+const LAYOUTS_CARD = ["319", "320", "321", "271", "322", "323", "324", "275"];
 
 const CardCreator = () => {
   const MAX_TITULO = 25;
@@ -433,6 +437,65 @@ const CardCreator = () => {
   const isLayoutDireita = ["322", "323", "324", "275"].includes(tipoLayout);
 
   // Determinar a visibilidade dos elementos com base no layout
+  // Preenche o formulário a partir de um script .txt já gerado
+  // (o preview ao lado passa a mostrar o card importado).
+  const importarScript = (d) => {
+    const avisos = [];
+    const corOuAtual = (valor, setter) => valor && setter(valor);
+
+    setNumeroAcao(d.numeroAcao);
+    setTipoLayout(d.layout);
+    setTitulo(d.titulo);
+    setSubtitulo(d.subtitulo);
+    setTextoCTA(d.textoCTA);
+    // Cor vazia no script = campo oculto pelo layout: mantém a cor atual
+    corOuAtual(d.corTitulo, setCorTitulo);
+    corOuAtual(d.corSubtitulo, setCorSubtitulo);
+    corOuAtual(d.corTextoCTA, setCorTextoCTA);
+    corOuAtual(d.corFundoCTA, setCorFundoCTA);
+    corOuAtual(d.corBordaCTA, setCorBordaCTA);
+    corOuAtual(d.corInicio, setCorInicio);
+    corOuAtual(d.corFim, setCorFim);
+
+    const nav = mapearNavegacao(d, codigosLink, opcoesRedirecionamento);
+    setTipoLink(nav.tipoLink);
+    setLink(nav.link);
+    setCodigo(nav.codigo);
+    setCodigoManual(nav.codigoManual);
+    setID(nav.ID);
+    setIDManual(nav.IDManual);
+
+    if (d.imagemBase64) {
+      const arquivo = base64ParaArquivo(
+        d.imagemBase64,
+        d.imagemMime,
+        `card_${d.numeroAcao || "importado"}`,
+      );
+      setImagem(arquivo);
+      setImagemPreview(d.imagemSrc);
+      setStatusArquivo(
+        `Imagem importada do script (${Math.ceil(arquivo.size / 1024)} KB)`,
+      );
+      setStatusArquivoCor("green");
+      if (arquivo.size > 100 * 1024) {
+        avisos.push("A imagem do script tem mais de 100KB.");
+      }
+    } else {
+      setImagem(null);
+      setImagemPreview("");
+      setStatusArquivo("O script não tem imagem válida: selecione uma imagem");
+      setStatusArquivoCor("red");
+    }
+
+    if (d.titulo.length > MAX_TITULO) {
+      avisos.push(`O título tem mais de ${MAX_TITULO} caracteres.`);
+    }
+    if (d.subtitulo.length > MAX_SUBTITULO) {
+      avisos.push(`O subtítulo tem mais de ${MAX_SUBTITULO} caracteres.`);
+    }
+    return avisos;
+  };
+
   const mostrarTitulo = !["321", "324"].includes(tipoLayout);
   const mostrarSubtitulo = !["320", "323"].includes(tipoLayout);
   const mostrarCTA = !["271", "275"].includes(tipoLayout);
@@ -442,6 +505,12 @@ const CardCreator = () => {
       {/* Formulário */}
       <div className={styles.formSection}>
         <form className={styles.formCard}>
+          <ImportarScript
+            tipo="card"
+            layoutsValidos={LAYOUTS_CARD}
+            onImportar={importarScript}
+          />
+
           {/* Seção 1: Informações Básicas */}
           <div className={styles.accordionItem}>
             <button

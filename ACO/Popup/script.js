@@ -1080,6 +1080,396 @@ document.addEventListener("DOMContentLoaded", function () {
     updatePhoneTime();
     setInterval(updatePhoneTime, 60000);
 
+    // ===== Importar script (.txt) para edição =====
+    // Lê um script já gerado (Baixar Script daqui ou do app React) e preenche o formulário;
+    // o preview passa a mostrar a ação importada.
+    // Mesma leitura do app React (components/scriptAcaoParser.js): se mudar lá, atualize aqui.
+    const ImportarScriptAcao = (function () {
+        function detectarTipo(texto) {
+            if (/MENU_ACO_MBK/i.test(texto)) return "card";
+            if (/INFORMAC_POPUP_ACO/i.test(texto)) return "popup";
+            return null;
+        }
+
+        function extrairBase64(texto) {
+            const match = texto.match(/@str\s+varchar\(max\)\s*=\s*'([^']+)'/i);
+            return match ? match[1].replace(/\s+/g, "") : "";
+        }
+
+        // MIME pelo início do base64; "" se não for base64 válido (ex.: placeholder 'imagemembase64')
+        function detectarMime(base64) {
+            if (!base64) return "";
+            if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4 !== 0) return "";
+            if (base64.indexOf("/9j/") === 0) return "image/jpeg";
+            if (base64.indexOf("R0lGOD") === 0) return "image/gif";
+            if (base64.indexOf("UklGR") === 0) return "image/webp";
+            return "image/png";
+        }
+
+        // Corrige cores coladas com prefixo "hashtag" (ex.: "hashtag#ffffff") ou sem "#"
+        function normalizarCor(valor, avisos) {
+            if (typeof valor !== "string") return "";
+            let cor = valor.trim();
+            if (/^hashtag/i.test(cor)) {
+                cor = cor.replace(/^hashtag/i, "");
+                avisos.add('Cores com prefixo "hashtag#" foram corrigidas para "#".');
+            }
+            if (/^[0-9A-Fa-f]{6}$/.test(cor)) cor = "#" + cor;
+            return cor;
+        }
+
+        function extrairJson(texto) {
+            // Literal SQL '...{"Titulo"...}...': aceita espaços, aspas escapadas (\") e aspas do SQL ('')
+            const match = texto.match(/'\s*(\{\s*\\?"Titulo[\s\S]*?\})\s*'(?!')/i);
+            if (!match) throw new Error("Não consegui encontrar o JSON no script.");
+            let json = match[1].replace(/''/g, "'");
+            if (/^\{\s*\\"/.test(json)) json = json.replace(/\\"/g, '"');
+            try {
+                return JSON.parse(json);
+            } catch (e) {
+                throw new Error("JSON do script inválido: " + e.message);
+            }
+        }
+
+        function texto(v) {
+            return v === undefined || v === null ? "" : String(v);
+        }
+
+        // Retorna { tipo, dados, avisos }; lança Error se não conseguir ler
+        function parse(conteudo) {
+            const script = String(conteudo || "").trim();
+            if (!script) throw new Error("Cole ou selecione o conteúdo do script gerado.");
+            const tipo = detectarTipo(script);
+            if (!tipo) throw new Error("Não consegui detectar se o script é de card ou popup.");
+
+            const json = extrairJson(script);
+            const itemCard = (json && json.Valor && json.Valor.ItemCard) || {};
+            const imagemFundo = itemCard.ImagemFundo || {};
+            const complemento = itemCard.Complemento || {};
+            const navegacao = itemCard.Navegacao || {};
+            const payload = navegacao.Payload || {};
+            const botao = itemCard.BotaoLimpar || {};
+
+            const avisos = new Set();
+            const cor = function (v) { return normalizarCor(v, avisos); };
+            const numero = script.match(/VALUES\s*\(\s*([0-9]+)/i);
+            const layout = script.match(/VALUES\s*\(\s*[0-9]+\s*,\s*7\s*,\s*([0-9]+)/i);
+
+            const base64 = extrairBase64(script);
+            const mime = detectarMime(base64);
+            if (!mime) avisos.add("A imagem do script não é um base64 válido; ela não foi carregada.");
+
+            const dados = {
+                numeroAcao: numero ? numero[1] : texto(itemCard.IdentificadorAcao),
+                layout: layout ? layout[1] : texto(itemCard.IdTipoRecurso),
+                imagemBase64: mime ? base64 : "",
+                imagemMime: mime,
+                imagemSrc: mime ? "data:" + mime + ";base64," + base64 : "",
+                titulo: texto(json.Titulo),
+                subtitulo: texto(complemento.SubTitulo),
+                textoCTA: texto(complemento.TextoCta),
+                icone: texto(complemento.Icone),
+                textoTag: texto(complemento.TextoTag),
+                tamanhoTitulo: texto(complemento.TamanhoTitulo),
+                tamanhoSubtitulo: texto(complemento.TamanhoSubtitulo),
+                corTitulo: cor(imagemFundo.CorTitulo),
+                corSubtitulo: cor(imagemFundo.CorSubTitulo),
+                corTextoCTA: cor(imagemFundo.CorTextoCta),
+                corFundoCTA: cor(imagemFundo.CorFundoCta),
+                corBordaCTA: cor(imagemFundo.CorBordaCta),
+                corInicio: cor(imagemFundo.CorInicio),
+                corFim: cor(imagemFundo.CorFim),
+                metodo: texto(navegacao.Metodo),
+                link: texto(navegacao.Link),
+                codigo: texto(navegacao.CodMensagemAlerta),
+                idCAT: payload.IdtCat !== undefined && payload.IdtCat !== null ? texto(payload.IdtCat) : "",
+                textoBtnFechar: texto(botao.Texto),
+                corBtnFechar: cor(botao.CorTexto)
+            };
+            return { tipo: tipo, dados: dados, avisos: Array.from(avisos) };
+        }
+
+        // base64 do script -> File (para as validações de imagem funcionarem como no upload)
+        function base64ParaArquivo(base64, mime, nomeBase) {
+            const binario = atob(base64);
+            const bytes = new Uint8Array(binario.length);
+            for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+            const extensao = (mime.split("/")[1] || "png").replace("jpeg", "jpg");
+            return new File([bytes], nomeBase + "." + extensao, { type: mime });
+        }
+
+        return { parse: parse, base64ParaArquivo: base64ParaArquivo };
+    })();
+
+    // Preenche um campo de cor (texto + seletor); o seletor só aceita #RRGGBB
+    function definirCorImportada(campoTexto, campoColor, valor) {
+        campoTexto.value = valor;
+        if (/^#[0-9A-Fa-f]{6}$/.test(valor)) campoColor.value = valor;
+    }
+
+    function existeOpcao(select, valor) {
+        return Array.prototype.some.call(select.options, function (o) { return o.value === valor && !o.disabled; });
+    }
+
+    // Navegacao do script -> tipo de link e selects ("1" sem redirecionamento, "2" Link, "3" Push Deep Link).
+    // Código fora das opções vai para o campo manual; ID fora das categorias vira uma opção extra.
+    function aplicarNavegacaoImportada(d) {
+        linkInput.value = "";
+        codigoSelect.value = "";
+        codigoManualInput.value = "";
+        idSelect.value = "";
+        idManualInput.value = "";
+        if (d.metodo === "Link") {
+            tipoLinkSelect.value = "2";
+            linkInput.value = d.link;
+            if (!d.codigo || existeOpcao(codigoSelect, d.codigo)) {
+                codigoSelect.value = d.codigo;
+            } else {
+                codigoSelect.value = "manual";
+                codigoManualInput.value = d.codigo;
+            }
+        } else if (d.metodo === "PshDpLink") {
+            tipoLinkSelect.value = "3";
+            if (!d.idCAT || existeOpcao(idSelect, d.idCAT)) {
+                idSelect.value = d.idCAT;
+            } else if (existeOpcao(idSelect, "manual")) {
+                idSelect.value = "manual";
+                idManualInput.value = d.idCAT;
+            } else {
+                // As categorias vêm da API e o select não tem opção manual:
+                // acrescenta o ID do script para não perdê-lo
+                const opcao = document.createElement("option");
+                opcao.value = d.idCAT;
+                opcao.textContent = d.idCAT + " (do script importado)";
+                idSelect.appendChild(opcao);
+                idSelect.value = d.idCAT;
+            }
+        } else {
+            tipoLinkSelect.value = "1";
+        }
+    }
+
+    function iniciarImportacaoScript(tipo, layoutsValidos, aplicar) {
+        const NOMES = { card: "Card", popup: "Popup" };
+        const modal = document.getElementById("importarModal");
+        if (!modal) return;
+        const faixaTexto = document.getElementById("importarFaixaTexto");
+        const avisosBox = document.getElementById("importarAvisos");
+        const dropzone = document.getElementById("importarDropzone");
+        const dropzoneTexto = document.getElementById("importarDropzoneTexto");
+        const inputArquivo = document.getElementById("importarArquivo");
+        const conteudo = document.getElementById("importarConteudo");
+        const erroBox = document.getElementById("importarErro");
+        const btnConfirmar = document.getElementById("btnConfirmarImportar");
+        const dropzoneTextoPadrao = dropzoneTexto.innerHTML;
+        let nomeArquivo = "";
+
+        function mostrarErro(mensagem, link) {
+            erroBox.textContent = mensagem || "";
+            if (link) {
+                const a = document.createElement("a");
+                a.href = link.href;
+                a.textContent = link.texto;
+                erroBox.appendChild(document.createTextNode(" "));
+                erroBox.appendChild(a);
+            }
+            erroBox.style.display = mensagem ? "" : "none";
+        }
+
+        function atualizarBotao() {
+            btnConfirmar.disabled = !conteudo.value.trim();
+        }
+
+        function abrir() {
+            conteudo.value = "";
+            nomeArquivo = "";
+            dropzoneTexto.innerHTML = dropzoneTextoPadrao;
+            mostrarErro("");
+            atualizarBotao();
+            modal.style.display = "flex";
+            conteudo.focus();
+        }
+
+        function fechar() {
+            modal.style.display = "none";
+        }
+
+        function lerArquivo(arquivo) {
+            if (!arquivo) return;
+            const leitor = new FileReader();
+            leitor.onload = function () {
+                conteudo.value = leitor.result;
+                nomeArquivo = arquivo.name;
+                dropzoneTexto.textContent = arquivo.name + " carregado. Clique para trocar.";
+                mostrarErro("");
+                atualizarBotao();
+            };
+            leitor.onerror = function () { mostrarErro("Não consegui ler o arquivo."); };
+            leitor.readAsText(arquivo, "utf-8");
+        }
+
+        function importar() {
+            let resultado;
+            try {
+                resultado = ImportarScriptAcao.parse(conteudo.value);
+            } catch (e) {
+                mostrarErro(e.message);
+                return;
+            }
+            if (resultado.tipo !== tipo) {
+                // Mesma página (Form.aspx ou index.html) na pasta do outro tipo
+                const pagina = window.location.pathname.split("/").pop() || "Form.aspx";
+                mostrarErro("Este script é de " + NOMES[resultado.tipo] + ", não de " + NOMES[tipo] + ".", {
+                    href: "../" + NOMES[resultado.tipo] + "/" + pagina,
+                    texto: "Abrir a tela de " + NOMES[resultado.tipo]
+                });
+                return;
+            }
+            const d = resultado.dados;
+            if (layoutsValidos.indexOf(d.layout) === -1) {
+                mostrarErro('Layout "' + (d.layout || "vazio") + '" não é suportado nesta tela (aceitos: ' + layoutsValidos.join(", ") + ").");
+                return;
+            }
+
+            let avisos;
+            try {
+                avisos = resultado.avisos.concat(aplicar(d) || []);
+            } catch (e) {
+                console.error("Erro ao aplicar o script importado:", e);
+                mostrarErro("Falha ao preencher o formulário: " + e.message);
+                return;
+            }
+
+            faixaTexto.innerHTML = "";
+            faixaTexto.appendChild(document.createTextNode("Editando o script da ação "));
+            const forte = document.createElement("strong");
+            forte.textContent = d.numeroAcao || "?";
+            faixaTexto.appendChild(forte);
+            faixaTexto.appendChild(document.createTextNode(" (layout " + d.layout + ") · "));
+            const origem = document.createElement("span");
+            origem.className = "importarOrigem";
+            origem.textContent = nomeArquivo || "conteúdo colado";
+            faixaTexto.appendChild(origem);
+            document.getElementById("btnAbrirImportar").textContent = "Importar outro";
+
+            avisosBox.innerHTML = "";
+            avisos.forEach(function (aviso) {
+                const linha = document.createElement("div");
+                linha.textContent = "⚠ " + aviso;
+                avisosBox.appendChild(linha);
+            });
+            avisosBox.style.display = avisos.length ? "" : "none";
+            fechar();
+        }
+
+        document.getElementById("btnAbrirImportar").addEventListener("click", abrir);
+        document.getElementById("btnFecharImportar").addEventListener("click", fechar);
+        document.getElementById("btnCancelarImportar").addEventListener("click", fechar);
+        btnConfirmar.addEventListener("click", importar);
+        conteudo.addEventListener("input", function () {
+            nomeArquivo = "";
+            atualizarBotao();
+        });
+        modal.addEventListener("mousedown", function (e) {
+            if (e.target === modal) fechar();
+        });
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && modal.style.display === "flex") fechar();
+        });
+        dropzone.addEventListener("click", function () { inputArquivo.click(); });
+        dropzone.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                inputArquivo.click();
+            }
+        });
+        inputArquivo.addEventListener("click", function (e) { e.stopPropagation(); });
+        inputArquivo.addEventListener("change", function () {
+            lerArquivo(inputArquivo.files && inputArquivo.files[0]);
+            inputArquivo.value = "";
+        });
+        dropzone.addEventListener("dragover", function (e) {
+            e.preventDefault();
+            dropzone.classList.add("importarDropzoneAtiva");
+        });
+        dropzone.addEventListener("dragleave", function () {
+            dropzone.classList.remove("importarDropzoneAtiva");
+        });
+        dropzone.addEventListener("drop", function (e) {
+            e.preventDefault();
+            dropzone.classList.remove("importarDropzoneAtiva");
+            lerArquivo(e.dataTransfer.files && e.dataTransfer.files[0]);
+        });
+    }
+
+    // Complemento.TamanhoTitulo/TamanhoSubtitulo (1, 2, 3) -> valores dos selects
+    const TAMANHO_TITULO_FORM = { 1: "40", 2: "50", 3: "65" };
+    const TAMANHO_SUBTITULO_FORM = { 1: "22", 2: "28", 3: "32" };
+
+    function aplicarScriptImportadoPopup(d) {
+        numeroAcaoInput.value = d.numeroAcao;
+        // Sem aplicarPadroesLayout333: os valores vêm todos do script
+        selecionarLayoutSelect.value = d.layout;
+        tituloInput.value = d.titulo;
+        subtituloInput.value = d.subtitulo;
+        textoCTAInput.value = d.textoCTA;
+        // Cores como estão no script (vazio é válido, ex.: textos do 333 e 335)
+        definirCorImportada(corTituloInput, corTituloColorInput, d.corTitulo);
+        definirCorImportada(corSubtituloInput, corSubtituloColorInput, d.corSubtitulo);
+        definirCorImportada(corTextoCTAInput, corTextoCTAColorInput, d.corTextoCTA);
+        definirCorImportada(corFundoCTAInput, corFundoCTAColorInput, d.corFundoCTA);
+        definirCorImportada(corBordaCTAInput, corBordaCTAColorInput, d.corBordaCTA);
+        definirCorImportada(corInicioInput, corInicioColorInput, d.corInicio);
+        definirCorImportada(corFimInput, corFimColorInput, d.corFim);
+        if (TAMANHO_TITULO_FORM[d.tamanhoTitulo]) tamanhoTituloSelect.value = TAMANHO_TITULO_FORM[d.tamanhoTitulo];
+        if (TAMANHO_SUBTITULO_FORM[d.tamanhoSubtitulo]) tamanhoSubtituloSelect.value = TAMANHO_SUBTITULO_FORM[d.tamanhoSubtitulo];
+        textoBtnFecharInput.value = d.textoBtnFechar || "Fechar";
+        if (d.corBtnFechar) definirCorImportada(corBtnFecharInput, corBtnFecharColorInput, d.corBtnFechar);
+
+        // Tag e ícone (layout 333): sem ícone e sem texto = tag desativada
+        const temTag = d.layout === "333" && Boolean(d.icone || d.textoTag);
+        exibirTagCheckbox.checked = temTag;
+        iconeTagManualInput.value = "";
+        textoTagInput.value = temTag ? d.textoTag : "";
+        if (temTag) {
+            iconeTagSelect.dataset.alterado = "1"; // a biblioteca carregada depois não troca o ícone
+            if (!d.icone || existeOpcao(iconeTagSelect, d.icone)) {
+                iconeTagSelect.value = d.icone;
+            } else {
+                // Ícone fora da biblioteca (ou biblioteca ainda não carregada): campo manual
+                iconeTagSelect.value = "manual";
+                iconeTagManualInput.value = d.icone;
+            }
+        }
+
+        aplicarNavegacaoImportada(d);
+
+        imagemInput.value = "";
+        if (d.imagemBase64) {
+            imagemFile = ImportarScriptAcao.base64ParaArquivo(d.imagemBase64, d.imagemMime, "popup_" + (d.numeroAcao || "importado"));
+            imagemPreview = d.imagemSrc;
+            if (hdfAcao) hdfAcao.value = imagemPreview;
+            statusArquivo.textContent = `Imagem importada do script (${Math.ceil(imagemFile.size / 1024)} KB)`;
+            statusArquivo.style.color = "green";
+        } else {
+            imagemFile = null;
+            imagemPreview = "";
+            if (hdfAcao) hdfAcao.value = "";
+            statusArquivo.textContent = "O script não tem imagem válida: selecione uma imagem";
+            statusArquivo.style.color = "red";
+        }
+        atualizarImagemPreview();
+
+        updateLayoutVisibility();
+        updateTagVisibility();
+        updateLinkTypesVisibility();
+        updateManualInputsVisibility();
+        updatePreview();
+        return [];
+    }
+
+    iniciarImportacaoScript("popup", ["335", "333", "334"], aplicarScriptImportadoPopup);
+
     // Inicialização das visibilidades e preview
     carregarBibliotecaIcones();
     updateTagVisibility();

@@ -5,6 +5,14 @@ import IPhone13Frame from "./IPhone13Frame";
 import AppHomeMock from "./AppHomeMock";
 import cardStyles from "/styles/CardCreator.module.css";
 import Popup333Preview, { useIconesPopup333 } from "./Popup333Preview";
+import ImportarScript from "./ImportarScript";
+import { base64ParaArquivo, mapearNavegacao } from "./scriptAcaoParser";
+
+const LAYOUTS_POPUP = ["335", "333", "334"];
+// Complemento.TamanhoTitulo/TamanhoSubtitulo (1, 2, 3) -> valores dos selects
+const TAMANHO_TITULO_FORM = { 1: "40", 2: "50", 3: "65" };
+const TAMANHO_SUBTITULO_FORM = { 1: "22", 2: "28", 3: "32" };
+const ICONE_PADRAO_333 = "ic_base_stethoscope.svg";
 
 const PopupCreator = () => {
   // Estados para gerenciar os valores do formulário
@@ -37,7 +45,7 @@ const PopupCreator = () => {
   const [opcoesRedirecionamento, setOpcoesRedirecionamento] = useState([]);
   const [codigosLink, setCodigosLink] = useState([]);
   // Campos exclusivos do layout 333 (Complemento.Icone / Complemento.TextoTag)
-  const [icone, setIcone] = useState("ic_base_stethoscope.svg");
+  const [icone, setIcone] = useState(ICONE_PADRAO_333);
   const [iconeManual, setIconeManual] = useState("");
   const [textoTag, setTextoTag] = useState("");
   const [exibirTag, setExibirTag] = useState(true);
@@ -72,7 +80,15 @@ const PopupCreator = () => {
   };
 
   // Executar verificação quando o tipo de layout mudar
+  // Na importação de script o layout muda junto com os campos:
+  // não aplicar os padrões do layout por cima dos valores importados.
+  const pularPadroesLayoutRef = useRef(false);
+
   useEffect(() => {
+    if (pularPadroesLayoutRef.current) {
+      pularPadroesLayoutRef.current = false;
+      return;
+    }
     verificarLayout();
   }, [tipoLayout]);
 
@@ -400,6 +416,70 @@ const PopupCreator = () => {
     }
   };
 
+  // Preenche o formulário a partir de um script .txt já gerado
+  // (o preview ao lado passa a mostrar o popup importado).
+  const importarScript = (d) => {
+    const avisos = [];
+    pularPadroesLayoutRef.current = d.layout !== tipoLayout;
+
+    setNumeroAcao(d.numeroAcao);
+    setTipoLayout(d.layout);
+    setTitulo(d.titulo);
+    setSubtitulo(d.subtitulo);
+    setTextoCTA(d.textoCTA);
+    // Cores como estão no script (vazio é válido, ex.: textos do 333 e 335)
+    setCorTitulo(d.corTitulo);
+    setCorSubtitulo(d.corSubtitulo);
+    setCorTextoCTA(d.corTextoCTA);
+    setCorFundoCTA(d.corFundoCTA);
+    setCorBordaCTA(d.corBordaCTA);
+    setCorInicio(d.corInicio);
+    setCorFim(d.corFim);
+    if (TAMANHO_TITULO_FORM[d.tamanhoTitulo]) {
+      setTamanhoTitulo(TAMANHO_TITULO_FORM[d.tamanhoTitulo]);
+    }
+    if (TAMANHO_SUBTITULO_FORM[d.tamanhoSubtitulo]) {
+      setTamanhoSubtitulo(TAMANHO_SUBTITULO_FORM[d.tamanhoSubtitulo]);
+    }
+    setTextoBtnFechar(d.textoBtnFechar || "Fechar");
+    if (d.corBtnFechar) setCorBtnFechar(d.corBtnFechar);
+
+    // Tag e ícone (layout 333): sem ícone e sem texto = tag desativada
+    const temTag = d.layout === "333" && Boolean(d.icone || d.textoTag);
+    setExibirTag(temTag);
+    setIcone(temTag ? d.icone : ICONE_PADRAO_333);
+    setIconeManual("");
+    setTextoTag(temTag ? d.textoTag : "");
+
+    const nav = mapearNavegacao(d, codigosLink, opcoesRedirecionamento);
+    setTipoLink(nav.tipoLink);
+    setLink(nav.link);
+    setCodigo(nav.codigo);
+    setCodigoManual(nav.codigoManual);
+    setID(nav.ID);
+    setIDManual(nav.IDManual);
+
+    if (d.imagemBase64) {
+      const arquivo = base64ParaArquivo(
+        d.imagemBase64,
+        d.imagemMime,
+        `popup_${d.numeroAcao || "importado"}`,
+      );
+      setImagem(arquivo);
+      setImagemPreview(d.imagemSrc);
+      setStatusArquivo(
+        `Imagem importada do script (${Math.ceil(arquivo.size / 1024)} KB)`,
+      );
+      setStatusArquivoCor("green");
+    } else {
+      setImagem(null);
+      setImagemPreview("");
+      setStatusArquivo("O script não tem imagem válida: selecione uma imagem");
+      setStatusArquivoCor("red");
+    }
+    return avisos;
+  };
+
   const gerarScript = () => {
     for (const campoId in camposComEspaco) {
       const valorCampo = eval(campoId).trim();
@@ -589,6 +669,12 @@ const PopupCreator = () => {
       {/* Formulário */}
       <div className={styles.formSection}>
         <form className={styles.formCard}>
+          <ImportarScript
+            tipo="popup"
+            layoutsValidos={LAYOUTS_POPUP}
+            onImportar={importarScript}
+          />
+
           {/* Seção 1: Informações Básicas */}
           <div className={styles.accordionItem}>
             <button

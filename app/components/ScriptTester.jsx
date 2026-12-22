@@ -6,6 +6,7 @@ import popupStyles from "/styles/PopupCreator.module.css";
 import IPhone13Frame from "./IPhone13Frame";
 import Popup333Preview from "./Popup333Preview";
 import AppHomeMock from "./AppHomeMock";
+import { parseScriptAcao } from "./scriptAcaoParser";
 
 const mapTituloFont = (id) => {
     const value = String(id || "1");
@@ -19,72 +20,6 @@ const mapSubtituloFont = (id) => {
     if (value === "3") return "15pt";
     if (value === "2") return "14pt";
     return "13pt";
-};
-
-const detectType = (text) => {
-    if (/MENU_ACO_MBK/i.test(text)) return "card";
-    if (/INFORMAC_POPUP_ACO/i.test(text)) return "popup";
-    return null;
-};
-
-const extractBase64 = (text) => {
-    const match = text.match(/@str\s+varchar\(max\)\s*=\s*'([^']+)'/i);
-    return match ? match[1].replace(/\s+/g, "") : "";
-};
-
-// Monta o data URI da imagem; retorna "" se o conteúdo não for base64 válido
-// (ex.: scripts de exemplo com o placeholder 'imagemembase64').
-const montarImagemSrc = (base64) => {
-    if (!base64) return "";
-    if (!/^[A-Za-z0-9+/]+={0,2}$/.test(base64) || base64.length % 4 !== 0) {
-        return "";
-    }
-    let mime = "image/png";
-    if (base64.startsWith("/9j/")) mime = "image/jpeg";
-    else if (base64.startsWith("R0lGOD")) mime = "image/gif";
-    else if (base64.startsWith("UklGR")) mime = "image/webp";
-    return `data:${mime};base64,${base64}`;
-};
-
-// Corrige cores coladas com prefixo "hashtag" (ex.: "hashtag#ffffff")
-// ou sem "#" (ex.: "ffffff").
-const normalizarCor = (valor, avisos) => {
-    if (typeof valor !== "string") return valor;
-    let cor = valor.trim();
-    if (/^hashtag/i.test(cor)) {
-        cor = cor.replace(/^hashtag/i, "");
-        avisos.add('Cores com prefixo "hashtag#" foram corrigidas para "#".');
-    }
-    if (/^[0-9A-Fa-f]{6}$/.test(cor)) cor = `#${cor}`;
-    return cor;
-};
-
-const extractNumeroAcao = (text) => {
-    const match = text.match(/VALUES\s*\(\s*([0-9]+)/i);
-    return match ? match[1] : "";
-};
-
-const extractTipoLayout = (text) => {
-    const match = text.match(/VALUES\s*\(\s*[0-9]+\s*,\s*7\s*,\s*([0-9]+)/i);
-    return match ? match[1] : "";
-};
-
-const extractJson = (text) => {
-    // Literal SQL '...{"Titulo"...}...' — aceita espaços antes/depois do JSON,
-    // aspas escapadas (\") e aspas simples escapadas do SQL ('').
-    const match = text.match(/'\s*(\{\s*\\?"Titulo[\s\S]*?\})\s*'(?!')/i);
-    if (!match) {
-        throw new Error("Não consegui encontrar o JSON no script.");
-    }
-
-    let json = match[1].replace(/''/g, "'");
-    if (/^\{\s*\\"/.test(json)) json = json.replace(/\\"/g, '"');
-
-    try {
-        return JSON.parse(json);
-    } catch (err) {
-        throw new Error(`JSON do script inválido: ${err.message}`);
-    }
 };
 
 const CardPreview = ({ data }) => {
@@ -296,96 +231,41 @@ export default function ScriptTester() {
         setAvisos([]);
         setParsed(null);
 
-        const text = scriptText.trim();
-        if (!text) {
-            setError("Cole o conteúdo do script gerado para visualizar.");
-            return;
-        }
-
-        const typeDetected = forcedType !== "auto" ? forcedType : detectType(text);
-        if (!typeDetected) {
-            setError("Não consegui detectar se o script é de card ou popup.");
-            return;
-        }
-
         try {
-            const numeroAcao = extractNumeroAcao(text);
-            const layout = extractTipoLayout(text);
-            const base64 = extractBase64(text);
-            const json = extractJson(text);
+            const { tipo, dados, avisos: listaAvisos } = parseScriptAcao(scriptText, forcedType);
+            setAvisos(listaAvisos);
 
-            const itemCard = json?.Valor?.ItemCard || {};
-            const imagemFundo = itemCard.ImagemFundo || {};
-            const complemento = itemCard.Complemento || {};
-            const navegacao = itemCard.Navegacao || {};
-            const payload = navegacao.Payload || {};
-            const botao = itemCard.BotaoLimpar || {};
-
-            const listaAvisos = new Set();
-            const cor = (valor) => normalizarCor(valor, listaAvisos);
-            const imagemSrc = montarImagemSrc(base64);
-            if (!imagemSrc) {
-                listaAvisos.add(
-                    "A imagem do script não é um base64 válido; o preview será exibido sem imagem.",
-                );
-            }
-
-            if (typeDetected === "card") {
+            if (tipo === "card") {
                 setParsed({
+                    ...dados,
                     type: "card",
-                    numeroAcao: numeroAcao || String(itemCard.IdentificadorAcao || ""),
-                    layout: layout || String(itemCard.IdTipoRecurso || ""),
-                    imagemSrc,
-                    titulo: json.Titulo || "",
-                    subtitulo: complemento.SubTitulo || "",
-                    textoCTA: complemento.TextoCta || "",
-                    corTitulo: cor(imagemFundo.CorTitulo) || "#000000",
-                    corSubtitulo: cor(imagemFundo.CorSubTitulo) || "#000000",
-                    corTextoCTA: cor(imagemFundo.CorTextoCta) || "#000000",
-                    corFundoCTA: cor(imagemFundo.CorFundoCta) || "#FFFFFF",
-                    corBordaCTA: cor(imagemFundo.CorBordaCta) || "#FFFFFF",
-                    corInicio: cor(imagemFundo.CorInicio) || "#FFFFFF",
-                    corFim: cor(imagemFundo.CorFim) || "#FFFFFF",
-                    metodo: navegacao.Metodo || "",
-                    link: navegacao.Link || "",
-                    codigo: navegacao.CodMensagemAlerta || "",
-                    idCAT: payload.IdtCat ? String(payload.IdtCat) : "",
+                    corTitulo: dados.corTitulo || "#000000",
+                    corSubtitulo: dados.corSubtitulo || "#000000",
+                    corTextoCTA: dados.corTextoCTA || "#000000",
+                    corFundoCTA: dados.corFundoCTA || "#FFFFFF",
+                    corBordaCTA: dados.corBordaCTA || "#FFFFFF",
+                    corInicio: dados.corInicio || "#FFFFFF",
+                    corFim: dados.corFim || "#FFFFFF",
                 });
-                setAvisos([...listaAvisos]);
                 return;
             }
 
-            const isLayout333 =
-                (layout || String(itemCard.IdTipoRecurso || "")) === "333";
-
-            setAvisos([...listaAvisos]);
-
+            const isLayout333 = dados.layout === "333";
             setParsed({
+                ...dados,
                 type: "popup",
-                numeroAcao: numeroAcao || String(itemCard.IdentificadorAcao || ""),
-                layout: layout || String(itemCard.IdTipoRecurso || ""),
-                imagemSrc,
-                titulo: json.Titulo || "",
-                subtitulo: complemento.SubTitulo || "",
-                textoCTA: complemento.TextoCta || "",
-                icone: complemento.Icone || "",
-                textoTag: complemento.TextoTag || "",
-                tamanhoTitulo: String(complemento.TamanhoTitulo || "1"),
-                tamanhoSubtitulo: String(complemento.TamanhoSubtitulo || "1"),
+                tamanhoTitulo: dados.tamanhoTitulo || "1",
+                tamanhoSubtitulo: dados.tamanhoSubtitulo || "1",
                 // No layout 333 cor vazia = padrão do app (texto escuro)
-                corTitulo: cor(imagemFundo.CorTitulo) || (isLayout333 ? "" : "#ffffff"),
-                corSubtitulo: cor(imagemFundo.CorSubTitulo) || (isLayout333 ? "" : "#ffffff"),
-                corTextoCTA: cor(imagemFundo.CorTextoCta) || "#000000",
-                corFundoCTA: cor(imagemFundo.CorFundoCta) || "#ffffff",
-                corBordaCTA: cor(imagemFundo.CorBordaCta) || "#ffffff",
-                corInicio: cor(imagemFundo.CorInicio) || "#9EEBFF",
-                corFim: cor(imagemFundo.CorFim) || "#000596",
-                metodo: navegacao.Metodo || "",
-                link: navegacao.Link || "",
-                codigo: navegacao.CodMensagemAlerta || "",
-                idCAT: payload.IdtCat ? String(payload.IdtCat) : "",
-                textoBtnFechar: botao.Texto || "Fechar",
-                corBtnFechar: cor(botao.CorTexto) || (isLayout333 ? "#1E33DE" : "#ffffff"),
+                corTitulo: dados.corTitulo || (isLayout333 ? "" : "#ffffff"),
+                corSubtitulo: dados.corSubtitulo || (isLayout333 ? "" : "#ffffff"),
+                corTextoCTA: dados.corTextoCTA || "#000000",
+                corFundoCTA: dados.corFundoCTA || "#ffffff",
+                corBordaCTA: dados.corBordaCTA || "#ffffff",
+                corInicio: dados.corInicio || "#9EEBFF",
+                corFim: dados.corFim || "#000596",
+                textoBtnFechar: dados.textoBtnFechar || "Fechar",
+                corBtnFechar: dados.corBtnFechar || (isLayout333 ? "#1E33DE" : "#ffffff"),
             });
         } catch (err) {
             console.error(err);
