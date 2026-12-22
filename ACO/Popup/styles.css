@@ -348,6 +348,24 @@ body {
         background-color: var(--primary-hover);
     }
 
+/* Botão secundário: gera o .txt com o SQL (não faz postback) */
+.btnBaixarScript {
+    width: 100%;
+    margin-top: 8px;
+    background-color: #fff;
+    color: var(--primary-color);
+    font-weight: 500;
+    padding: 10px 16px;
+    border: 1px solid var(--primary-color);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.btnBaixarScript:hover {
+    background-color: #eef3ff;
+}
+
 /* Preview */
 .previewSection {
     display: flex;

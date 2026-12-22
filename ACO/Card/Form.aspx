@@ -358,6 +358,7 @@
 
             <div class="actionButtonContainer">
                 <asp:Button runat="server" ID="btnEnviarAPI" class="btnEnviarAPI" Text="Cadastrar"></asp:Button>
+                <button type="button" id="btnBaixarScript" class="btnBaixarScript">Baixar Script</button>
             </div>
         </div>
 

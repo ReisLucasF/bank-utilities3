@@ -557,6 +557,80 @@ document.addEventListener("DOMContentLoaded", function () {
         btnEnviarAPI.addEventListener("click", chamarBackendPageMethod);
     }
 
+    // ===== Baixar Script (SQL) =====
+    // Mesmo modelo usado pelo app React (modeloCard.json); se ele mudar, atualize aqui também.
+    const MODELO_SCRIPT = "-- substituindo ação card cadastrada\n\nDELETE from MENU_ACO_MBK where NUM_ACA = ${numeroAcao}\n\n-- Cadastrando nova ação\n\n declare @str varchar(max) = '${ImagemEmBase64}'\ndeclare @img varbinary(max) = (SELECT cast('' as xml).value('xs:base64Binary(sql:variable( \"@str\"))', 'varbinary(max)'))\nINSERT INTO MENU_ACO_MBK (\nNUM_ACA,\nIDT_TIP_MNU,\nIDT_RCU_ITF,\nIDT_FUN,\nIDT_PRX_PAS,\nCTD_IMG_ACA,\nNOM_RCU_APA_MNU)\nVALUES (\n${numeroAcao}, \n7, \n${tipoLayout}, \n0, \n0, \n@img, \n'{\"Titulo\":\"${titulo}\",\"Valor\":{\"ItemCard\":{\"IdTipoRecurso\":${tipoLayout},\"ProximoPasso\":0,\"IdentificadorAcao\":${numeroAcao},\"NumeroSequencialPessoa\":0,\"CodigoProduto\":0,\"IdentificadorMensagem\":\"\",\"BotaoLimpar\":{\"Texto\":\"Apagar\",\"Icone\":\"aco_close_icon.png\"},\"ImagemFundo\":{\"Imagem\":null,\"CorInicio\":\"${corInicio}\",\"CorFim\":\"${corFim}\",\"CorTitulo\":\"${corTitulo}\",\"CorSubTitulo\":\"${corSubtitulo}\",\"CorTextoCta\":\"${corTextoCTA}\",\"CorFundoCta\":\"${corFundoCTA}\",\"CorBordaCta\":\"${corBordaCTA}\"},\"Complemento\":{\"Icone\":\"\",\"SubTitulo\":\"${subtitulo}\",\"TextoCta\":\"${textoCTA}\"},\"Navegacao\":{\"Metodo\":\"${metodo}\",\"Link\":\"${link}\",\"TituloPopUp\":\"\",\"CodMensagemAlerta\":\"${codigo}\",\"MensagemAlerta\":\"\",\"Payload\":{\"IdtCat\":${idCAT},\"CodPdt\":0,\"NumDnd\":0,\"NumCta\":0,\"NumPes\":0,\"ExibirAlertaErro\":true}}}},\"Visivel\":true}')\n\n";
+
+    // Escapa um texto para dentro de uma string JSON que fica dentro de um literal SQL ('...').
+    function escaparTextoScript(valor) {
+        if (valor === null || valor === undefined) return "";
+        return JSON.stringify(String(valor)).slice(1, -1).replace(/'/g, "''");
+    }
+
+    function numeroScript(valor) {
+        const n = parseInt(valor, 10);
+        return Number.isFinite(n) ? String(n) : "0";
+    }
+
+    function montarScriptSQL(valores) {
+        return MODELO_SCRIPT.replace(/\$\{(\w+)\}/g, function (marcador, nome) {
+            if (!Object.prototype.hasOwnProperty.call(valores, nome)) {
+                throw new Error("Campo sem valor no modelo do script: " + nome);
+            }
+            return valores[nome];
+        });
+    }
+
+    function baixarArquivoTexto(nomeArquivo, conteudo) {
+        const blob = new Blob([conteudo], { type: "text/plain;charset=utf-8" });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = nomeArquivo;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { window.URL.revokeObjectURL(url); }, 1000);
+    }
+
+    // Gera o .txt com o SQL a partir dos mesmos dados enviados para a API
+    function baixarScriptCard() {
+        if (!validarFormulario()) return;
+        try {
+            const dados = prepararDadosAPISync();
+            const script = montarScriptSQL({
+                ImagemEmBase64: (dados.ImagemBase64 || "").split(",").pop(),
+                numeroAcao: numeroScript(dados.NumeroAcao),
+                tipoLayout: numeroScript(dados.TipoLayout),
+                titulo: escaparTextoScript(dados.Titulo),
+                subtitulo: escaparTextoScript(dados.Subtitulo),
+                textoCTA: escaparTextoScript(dados.TextoCTA),
+                corTitulo: escaparTextoScript(dados.CorTitulo),
+                corSubtitulo: escaparTextoScript(dados.CorSubtitulo),
+                corTextoCTA: escaparTextoScript(dados.CorTextoCTA),
+                corFundoCTA: escaparTextoScript(dados.CorFundoCTA),
+                corBordaCTA: escaparTextoScript(dados.CorBordaCTA),
+                corInicio: escaparTextoScript(dados.CorInicio),
+                corFim: escaparTextoScript(dados.CorFim),
+                metodo: escaparTextoScript(dados.Metodo),
+                link: escaparTextoScript(dados.Link),
+                codigo: escaparTextoScript(dados.Codigo),
+                idCAT: numeroScript(dados.IdCAT)
+            });
+            const nomeArquivo = "script_card_" + dados.NumeroAcao + ".txt";
+            baixarArquivoTexto(nomeArquivo, script);
+            showModal("Script gerado", "Download do arquivo " + nomeArquivo + " iniciado.");
+        } catch (error) {
+            console.error("Erro ao gerar o script do card:", error);
+            showModal("Erro", "Falha ao gerar o script: " + error.message);
+        }
+    }
+
+    const btnBaixarScript = document.getElementById("btnBaixarScript");
+    if (btnBaixarScript) {
+        btnBaixarScript.addEventListener("click", baixarScriptCard);
+    }
+
     // Event Listeners para os campos de cores e outros controles (mantidos)
     corTituloColorInput.addEventListener("input", function () {
         corTituloInput.value = this.value;

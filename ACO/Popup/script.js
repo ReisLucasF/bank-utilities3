@@ -963,6 +963,90 @@ document.addEventListener("DOMContentLoaded", function () {
     // Associa o evento de clique do botão à nova função AJAX
     btnEnviarAPI.addEventListener("click", enviarDadosPopup);
 
+    // ===== Baixar Script (SQL) =====
+    // Mesmo modelo usado pelo app React (modeloPopUp.json); se ele mudar, atualize aqui também.
+    const MODELO_SCRIPT = "-- substituindo ação PopUp cadastrada\n\nDELETE from INFORMAC_POPUP_ACO where NUM_ACA = ${numeroAcao}\n\n-- Cadastrando nova ação\n\n declare  @str varchar(max) = '${ImagemEmBase64}'\ndeclare @img varbinary(max) = (SELECT cast('' as xml).value('xs:base64Binary(sql:variable( \"@str\"))', 'varbinary(max)'))\n\nINSERT INTO INFORMAC_POPUP_ACO (\nNUM_ACA,\nIDT_TIP_MNU,\nIDT_RCU_ITF,\nIDT_FUN,\nIDT_PRX_PAS,\nCTD_IMG_ACA,\nDTA_GRV_REG,\nNOM_RCU_ACA_CMC )\n VALUES (\n${numeroAcao}, \n7, \n${tipoLayout}, \n0, \n0, \n@img, \ngetdate(), \n'{\"Titulo\":\"${titulo}\",\"Valor\":{\"ItemCard\":{\"IdTipoRecurso\":${tipoLayout},\"ProximoPasso\":0,\"IdentificadorAcao\":${numeroAcao},\"NumeroSequencialPessoa\":0,\"CodigoProduto\":0,\"IdentificadorMensagem\":\"\",\"BotaoLimpar\":{\"Texto\":\"${textoBotaoFechar}\",\"Icone\":\"aco_close_icon.png\",\"CorTexto\":\"${corBotaoFechar}\"},\"ImagemFundo\":{\"Imagem\":null,\"CorInicio\":\"${corInicio}\",\"CorFim\":\"${corFim}\",\"CorTitulo\":\"${corTitulo}\",\"CorSubTitulo\":\"${corSubtitulo}\",\"CorTextoCta\":\"${corTextoCTA}\",\"CorFundoCta\":\"${corFundoCTA}\",\"CorBordaCta\":\"${corBordaCTA}\"},\"Complemento\":{${complementoIcone}\"SubTitulo\":\"${subtitulo}\",\"TextoCta\":\"${textoCTA}\",\"TamanhoTitulo\":${tamanhotitulo},\"TamanhoSubtitulo\":${tamanhosubtitulo}},\"Navegacao\":{\"Metodo\":\"${metodo}\",\"Link\":\"${link}\",\"TituloPopUp\":\"\",\"CodMensagemAlerta\":\"${codigo}\",\"MensagemAlerta\":\"\",\"Payload\":{\"IdtCat\":${idCAT},\"CodPdt\":0,\"NumDnd\":0,\"NumCta\":0,\"NumPes\":0,\"ExibirAlertaErro\":true}}}},\"Visivel\":true}')";
+
+    // Escapa um texto para dentro de uma string JSON que fica dentro de um literal SQL ('...').
+    function escaparTextoScript(valor) {
+        if (valor === null || valor === undefined) return "";
+        return JSON.stringify(String(valor)).slice(1, -1).replace(/'/g, "''");
+    }
+
+    function numeroScript(valor) {
+        const n = parseInt(valor, 10);
+        return Number.isFinite(n) ? String(n) : "0";
+    }
+
+    function montarScriptSQL(valores) {
+        return MODELO_SCRIPT.replace(/\$\{(\w+)\}/g, function (marcador, nome) {
+            if (!Object.prototype.hasOwnProperty.call(valores, nome)) {
+                throw new Error("Campo sem valor no modelo do script: " + nome);
+            }
+            return valores[nome];
+        });
+    }
+
+    function baixarArquivoTexto(nomeArquivo, conteudo) {
+        const blob = new Blob([conteudo], { type: "text/plain;charset=utf-8" });
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = nomeArquivo;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(function () { window.URL.revokeObjectURL(url); }, 1000);
+    }
+
+    // Gera o .txt com o SQL a partir dos mesmos dados enviados para a API
+    async function baixarScriptPopup() {
+        const isValid = await validarFormularioCompleto();
+        if (!isValid) return;
+        try {
+            const dados = prepararDadosAPISync();
+            // Complemento: no 333 leva Icone + TextoTag; nos demais, Icone vazio (como no app React)
+            const complementoIcone = dados.TipoLayout === 333
+                ? '"Icone":"' + escaparTextoScript(dados.Icone) + '","TextoTag":"' + escaparTextoScript(dados.TextoTag) + '",'
+                : '"Icone":"",';
+            const script = montarScriptSQL({
+                ImagemEmBase64: (dados.ImagemBase64 || "").split(",").pop(),
+                numeroAcao: numeroScript(dados.NumeroAcao),
+                tipoLayout: numeroScript(dados.TipoLayout),
+                titulo: escaparTextoScript(dados.Titulo),
+                subtitulo: escaparTextoScript(dados.Subtitulo),
+                textoCTA: escaparTextoScript(dados.TextoCTA),
+                corTitulo: escaparTextoScript(dados.CorTitulo),
+                corSubtitulo: escaparTextoScript(dados.CorSubtitulo),
+                corTextoCTA: escaparTextoScript(dados.CorTextoCTA),
+                corFundoCTA: escaparTextoScript(dados.CorFundoCTA),
+                corBordaCTA: escaparTextoScript(dados.CorBordaCTA),
+                corInicio: escaparTextoScript(dados.CorInicio),
+                corFim: escaparTextoScript(dados.CorFim),
+                metodo: escaparTextoScript(dados.Metodo),
+                link: escaparTextoScript(dados.Link),
+                codigo: escaparTextoScript(dados.Codigo),
+                idCAT: numeroScript(dados.IdCAT),
+                tamanhotitulo: numeroScript(dados.TamanhoTitulo),
+                tamanhosubtitulo: numeroScript(dados.TamanhoSubtitulo),
+                textoBotaoFechar: escaparTextoScript(dados.TextoBotaoFechar),
+                corBotaoFechar: escaparTextoScript(dados.CorBotaoFechar),
+                complementoIcone: complementoIcone
+            });
+            const nomeArquivo = "script_popup_" + dados.NumeroAcao + ".txt";
+            baixarArquivoTexto(nomeArquivo, script);
+            showModal("Script gerado", "Download do arquivo " + nomeArquivo + " iniciado.");
+        } catch (error) {
+            console.error("Erro ao gerar o script do popup:", error);
+            showModal("Erro", "Falha ao gerar o script: " + error.message);
+        }
+    }
+
+    const btnBaixarScript = document.getElementById("btnBaixarScript");
+    if (btnBaixarScript) {
+        btnBaixarScript.addEventListener("click", baixarScriptPopup);
+    }
+
     // ===== Mockup iPhone 13: reduz o aparelho para caber na coluna =====
     (function iniciarMockupIphone13() {
         const outer = document.getElementById("iphone13Outer");
