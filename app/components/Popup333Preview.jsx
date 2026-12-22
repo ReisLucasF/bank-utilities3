@@ -76,6 +76,7 @@ const Popup333Preview = ({
   subtitulo,
   textoCTA,
   textoBtnFechar,
+  corBtnFechar,
   corTitulo,
   corSubtitulo,
   corTextoCTA,
@@ -92,6 +93,13 @@ const Popup333Preview = ({
     color: corTextoCTA || "#ffffff",
     backgroundColor: corFundoCTA || "#1E33DE",
     border: `1px solid ${corBordaCTA || corFundoCTA || "#1E33DE"}`,
+  };
+  // Botão fechar com cor própria (BotaoLimpar.CorTexto): contornado, sem fundo
+  const corFecharFinal = corBtnFechar || "#1E33DE";
+  const estiloFechar = {
+    color: corFecharFinal,
+    backgroundColor: "transparent",
+    border: `1px solid ${corFecharFinal}`,
   };
 
   return (
@@ -135,12 +143,11 @@ const Popup333Preview = ({
           </div>
         </div>
 
-        {/* Regra BACEN: CTA e Fechar com as mesmas cores (texto, fundo e borda) */}
         <div className={styles.popup333Actions}>
           <div className={styles.popup333CTA} style={estiloBotao}>
             {textoCTA}
           </div>
-          <div className={styles.popup333CTA} style={estiloBotao}>
+          <div className={styles.popup333CTA} style={estiloFechar}>
             {textoBtnFechar}
           </div>
         </div>

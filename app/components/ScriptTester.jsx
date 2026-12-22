@@ -196,6 +196,7 @@ const PopupPreview = ({ data }) => {
                 subtitulo={data.subtitulo || "(sem subtítulo)"}
                 textoCTA={data.textoCTA || "CTA"}
                 textoBtnFechar={data.textoBtnFechar}
+                corBtnFechar={data.corBtnFechar}
                 corTitulo={data.corTitulo}
                 corSubtitulo={data.corSubtitulo}
                 corTextoCTA={data.corTextoCTA}
@@ -357,15 +358,6 @@ export default function ScriptTester() {
             const isLayout333 =
                 (layout || String(itemCard.IdTipoRecurso || "")) === "333";
 
-            if (isLayout333) {
-                const corFechar = cor(botao.CorTexto) || "";
-                const corTextoCta = cor(imagemFundo.CorTextoCta) || "";
-                if (corFechar.toLowerCase() !== corTextoCta.toLowerCase()) {
-                    listaAvisos.add(
-                        `Regra BACEN: no layout 333 o botão fechar deve ter a mesma cor de texto da CTA (BotaoLimpar.CorTexto = ${corFechar || "vazio"}, CorTextoCta = ${corTextoCta || "vazio"}). O preview usa as cores da CTA nos dois botões.`,
-                    );
-                }
-            }
             setAvisos([...listaAvisos]);
 
             setParsed({
@@ -393,7 +385,7 @@ export default function ScriptTester() {
                 codigo: navegacao.CodMensagemAlerta || "",
                 idCAT: payload.IdtCat ? String(payload.IdtCat) : "",
                 textoBtnFechar: botao.Texto || "Fechar",
-                corBtnFechar: cor(botao.CorTexto) || "#ffffff",
+                corBtnFechar: cor(botao.CorTexto) || (isLayout333 ? "#1E33DE" : "#ffffff"),
             });
         } catch (err) {
             console.error(err);

@@ -121,8 +121,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const iconeTagManualInput = document.getElementById("iconeTagManual");
     const iconeTagManualContainer = document.getElementById("iconeTagManualContainer");
     const textoTagInput = document.getElementById("textoTag");
-    const corBtnFecharGroup = document.getElementById("corBtnFecharGroup");
-    const avisoBacen = document.getElementById("avisoBacen");
 
     // Biblioteca de ícones do layout 333: icones/icones.json (pasta ao lado desta página).
     // Para adicionar um ícone, coloque o .svg/.png em icones/ e acrescente uma entrada:
@@ -350,7 +348,7 @@ document.addEventListener("DOMContentLoaded", function () {
         popup333Sheet.style.backgroundImage = tipoLayout === "333" ? gradiente : "none";
         popupPreview334.style.backgroundImage = tipoLayout === "334" ? gradiente : "none";
 
-        // Texto e cor do botão fechar (no 333 a cor segue a CTA - regra BACEN)
+        // Texto e cor do botão fechar
         btnFecharTextoFull.textContent = textoBtnFecharInput.value;
         btnFecharTexto333.textContent = textoBtnFecharInput.value;
         btnFecharTexto334.textContent = textoBtnFecharInput.value;
@@ -366,7 +364,7 @@ document.addEventListener("DOMContentLoaded", function () {
             tamanhoSubtituloSelect.value === "32" ? "15pt" :
                 tamanhoSubtituloSelect.value === "28" ? "14pt" : "13pt";
 
-        // Layout 333: bottom sheet com tag, título, subtítulo e botões iguais
+        // Layout 333: bottom sheet com tag, título, subtítulo, CTA e botão fechar contornado
         popupTitle333.textContent = tituloInput.value;
         popupTitle333.style.color = corTituloInput.value || "#000000";
         popupTitle333.style.fontSize = fontSizeTitle;
@@ -376,11 +374,15 @@ document.addEventListener("DOMContentLoaded", function () {
         popupSubtitle333.style.fontSize = fontSizeSubtitle;
 
         popupCTA333.textContent = textoCTAInput.value;
-        [popupCTA333, btnFechar333].forEach((botao) => {
-            botao.style.color = corTextoCTAInput.value;
-            botao.style.backgroundColor = corFundoCTAInput.value;
-            botao.style.border = `1px solid ${corBordaCTAInput.value || corFundoCTAInput.value}`;
-        });
+        popupCTA333.style.color = corTextoCTAInput.value;
+        popupCTA333.style.backgroundColor = corFundoCTAInput.value;
+        popupCTA333.style.border = `1px solid ${corBordaCTAInput.value || corFundoCTAInput.value}`;
+
+        // Botão fechar com cor própria (BotaoLimpar.CorTexto): contornado, sem fundo
+        const corFechar333 = corBtnFecharInput.value || "#1E33DE";
+        btnFechar333.style.color = corFechar333;
+        btnFechar333.style.backgroundColor = "transparent";
+        btnFechar333.style.border = `1px solid ${corFechar333}`;
 
         const icone = obterIconeTag();
         const textoTag = obterTextoTag();
@@ -483,11 +485,8 @@ document.addEventListener("DOMContentLoaded", function () {
             fundoSection.style.display = "block";
         }
 
-        // Layout 333: seção de tag/ícone e regra BACEN no botão fechar
-        const isLayout333 = tipoLayout === "333";
-        tagIconeSection.style.display = isLayout333 ? "block" : "none";
-        corBtnFecharGroup.style.display = isLayout333 ? "none" : "";
-        avisoBacen.style.display = isLayout333 ? "" : "none";
+        // Layout 333: seção de tag/ícone
+        tagIconeSection.style.display = tipoLayout === "333" ? "block" : "none";
 
         updatePreview();
     }
@@ -513,6 +512,7 @@ document.addEventListener("DOMContentLoaded", function () {
         definirCor(corFundoCTAInput, corFundoCTAColorInput, "#1E33DE");
         definirCor(corBordaCTAInput, corBordaCTAColorInput, "#1E33DE");
         textoBtnFecharInput.value = "Agora Não";
+        definirCor(corBtnFecharInput, corBtnFecharColorInput, "#1E33DE");
         tamanhoTituloSelect.value = "50";
     }
 
@@ -622,8 +622,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 { valor: corFimInput.value, nome: "corFim" },
                 { valor: corFundoCTAInput.value, nome: "corFundoCTA" },
                 { valor: corBordaCTAInput.value, nome: "corBordaCTA" },
-                // No 333 a cor do botão fechar segue a CTA (regra BACEN), então não é validada aqui
-                ...(tipoLayout === "333" ? [] : [{ valor: corBtnFecharInput.value, nome: "corBtnFechar" }]),
+                { valor: corBtnFecharInput.value, nome: "corBtnFechar" },
             ];
 
             for (const cor of cores) {
@@ -637,7 +636,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!verificarContrasteCores(corInicioInput.value, corSubtituloInput.value, "subtítulo")) return false;
             if (!verificarContrasteCores(corFimInput.value, corSubtituloInput.value, "subtítulo")) return false;
             if (!verificarContrasteCores(corFundoCTAInput.value, corTextoCTAInput.value, "texto CTA")) return false;
-            if (tipoLayout !== "333" && !verificarContrasteCores(corInicioInput.value, corBtnFecharInput.value, "botão fechar")) return false; // No 333 o botão fechar fica sobre a cor da CTA
+            if (!verificarContrasteCores(corInicioInput.value, corBtnFecharInput.value, "botão fechar")) return false;
         } else {
             // Para layout 335, o texto do botão fechar ainda pode ser relevante
             if (textoBtnFecharInput.value.length === 0) {
@@ -725,10 +724,10 @@ document.addEventListener("DOMContentLoaded", function () {
         tituloFinal = removerCaracteresIndesejados(tituloFinal);
         subtituloFinal = removerCaracteresIndesejados(subtituloFinal);
 
-        // Layout 333: ícone/tag no Complemento e botão fechar com a cor do texto da CTA (regra BACEN)
+        // Layout 333: ícone/tag no Complemento
         const iconeFinal = tipoLayout === "333" ? obterIconeTag() : "";
         const textoTagFinal = tipoLayout === "333" ? removerCaracteresIndesejados(obterTextoTag()) : "";
-        const corBotaoFecharFinal = tipoLayout === "333" ? corTextoCTAFinal : corBtnFecharInput.value;
+        const corBotaoFecharFinal = corBtnFecharInput.value;
 
         const imagemBase64 = hdfAcao ? hdfAcao.value : ""; // Pega a imagem Base64 já convertida
 

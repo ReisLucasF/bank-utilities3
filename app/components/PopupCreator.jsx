@@ -66,7 +66,7 @@ const PopupCreator = () => {
       setCorFundoCTA("#1E33DE");
       setCorBordaCTA("#1E33DE");
       setTextoBtnFechar("Agora Não");
-      setCorBtnFechar("#ffffff");
+      setCorBtnFechar("#1E33DE");
       setTamanhoTitulo("50");
     }
   };
@@ -318,6 +318,7 @@ const PopupCreator = () => {
             subtitulo={subtitulo}
             textoCTA={textoCTA}
             textoBtnFechar={textoBtnFechar}
+            corBtnFechar={corBtnFechar}
             corTitulo={corTitulo}
             corSubtitulo={corSubtitulo}
             corTextoCTA={corTextoCTA}
@@ -551,11 +552,7 @@ const PopupCreator = () => {
                 .replace("${tamanhotitulo}", setTamanhoTitulo)
                 .replace("${tamanhosubtitulo}", setTamanhoSubtitulo)
                 .replace("${textoBotaoFechar}", textoBtnFechar)
-                // Layout 333 (regra BACEN): botão fechar com as mesmas cores da CTA
-                .replace(
-                  "${corBotaoFechar}",
-                  tipoLayout === "333" ? corTextoCTA : corBtnFechar,
-                )
+                .replace("${corBotaoFechar}", corBtnFechar)
                 .replace("${complementoIcone}", () => complementoIcone);
 
               // Criar e baixar o arquivo
@@ -1091,43 +1088,32 @@ const PopupCreator = () => {
                         onChange={(e) => setTextoBtnFechar(e.target.value)}
                       />
                     </div>
-                    {tipoLayout === "333" ? (
-                      <div className={styles.formGroup}>
-                        <span className={styles.formLabel}>Cores</span>
-                        <p className={styles.helperText}>
-                          Regra BACEN: neste layout o botão fechar usa
-                          obrigatoriamente as mesmas cores de texto, fundo e
-                          borda da CTA.
-                        </p>
+                    <div className={styles.formGroup}>
+                      <label
+                        htmlFor="corBtnFechar"
+                        className={styles.formLabel}
+                      >
+                        Cor do Texto
+                      </label>
+                      <div className={styles.colorInputWrapper}>
+                        <input
+                          type="color"
+                          id="corBtnFecharColor"
+                          value={corBtnFechar}
+                          onChange={(e) => setCorBtnFechar(e.target.value)}
+                          className={styles.colorPicker}
+                          ref={corBtnFecharRef}
+                        />
+                        <input
+                          type="text"
+                          id="corBtnFechar"
+                          className={styles.colorInput}
+                          placeholder="#ffffff"
+                          value={corBtnFechar}
+                          onChange={(e) => setCorBtnFechar(e.target.value)}
+                        />
                       </div>
-                    ) : (
-                      <div className={styles.formGroup}>
-                        <label
-                          htmlFor="corBtnFechar"
-                          className={styles.formLabel}
-                        >
-                          Cor do Texto
-                        </label>
-                        <div className={styles.colorInputWrapper}>
-                          <input
-                            type="color"
-                            id="corBtnFecharColor"
-                            value={corBtnFechar}
-                            onChange={(e) => setCorBtnFechar(e.target.value)}
-                            className={styles.colorPicker}
-                            ref={corBtnFecharRef}
-                          />
-                          <input
-                            type="text"
-                            id="corBtnFechar"
-                            className={styles.colorInput}
-                            placeholder="#ffffff"
-                            value={corBtnFechar}
-                            onChange={(e) => setCorBtnFechar(e.target.value)}
-                          />
-                        </div>
-                      </div>
-                    )}
+                    </div>
                   </div>
                 </div>
               </div>
