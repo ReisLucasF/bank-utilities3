@@ -1,5 +1,11 @@
 document.addEventListener("DOMContentLoaded", function () {
 
+    document.querySelectorAll(".container button, #statusModal button, #importarModal button").forEach(function (btn) {
+        if (!btn.getAttribute("type")) {
+            btn.type = "button";
+        }
+    });
+
     const selectIDElement = document.getElementById('ID');
 
     if (selectIDElement) {
@@ -118,6 +124,7 @@ document.addEventListener("DOMContentLoaded", function () {
         modalTitle.textContent = title;
         modalMessage.textContent = message;
         modalButton.textContent = buttonText;
+        modalButton.type = "button";
         statusModal.style.display = "flex";
     }
 
@@ -144,17 +151,33 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const DEVICE_H = 876; // 844 de tela + bordas
         const LAYOUT_W = 428; // 422 do aparelho + botões laterais
-        const MARGEM_VERTICAL = 32; // folga para o aparelho caber inteiro na janela
-        const ALTURA_MINIMA = 420; // nunca reduz abaixo disso (janelas muito baixas rolam)
+        const MARGEM = 16; // folga acima e abaixo do aparelho
+        const ALTURA_MINIMA = 420; // nunca reduz abaixo disso (janelas muito baixas)
+        const FIXAR_A_PARTIR_DE = 1024; // mesma quebra do layout em duas colunas (styles.css)
 
+        // Em telas largas o aparelho fica fixo na tela (position: fixed) e não
+        // acompanha a rolagem do formulário; cabe na altura da janela (notebooks
+        // com escala 125%/150%). Só recalcula ao redimensionar, nunca ao rolar.
         function ajustarEscala() {
             const disponivel = outer.clientWidth;
             if (disponivel <= 0) return;
-            // Também cabe na altura da janela (notebooks com escala 125%/150%)
-            const alturaDisponivel = Math.max(window.innerHeight - MARGEM_VERTICAL, ALTURA_MINIMA);
+            const fixar = window.innerWidth >= FIXAR_A_PARTIR_DE;
+            const alturaDisponivel = Math.max(window.innerHeight - MARGEM * 2, ALTURA_MINIMA);
             const escala = Math.min(1, disponivel / LAYOUT_W, alturaDisponivel / DEVICE_H);
             device.style.transform = `translateX(-50%) scale(${escala})`;
             outer.style.height = `${DEVICE_H * escala}px`;
+            if (fixar) {
+                const r = outer.getBoundingClientRect();
+                device.style.position = "fixed";
+                device.style.top = `${MARGEM}px`;
+                device.style.left = `${r.left + r.width / 2}px`;
+                device.style.zIndex = "30"; // abaixo dos modais
+            } else {
+                device.style.position = "";
+                device.style.top = "";
+                device.style.left = "";
+                device.style.zIndex = "";
+            }
         }
 
         ajustarEscala();

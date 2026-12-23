@@ -132,14 +132,6 @@
     margin-top: 8px;
 }
 
-@media (min-width: 1025px) {
-    /* Fica visível ao rolar; o aparelho é reduzido para caber na altura da janela */
-    .rightColumn {
-        position: sticky;
-        top: 16px;
-    }
-}
-
 @media (max-width: 1024px) {
     .testerGrid {
         grid-template-columns: 1fr;
