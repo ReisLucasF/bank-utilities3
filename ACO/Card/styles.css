@@ -59,7 +59,7 @@ body {
 
 /* Accordion */
 .accordionItem {
-    border: 1px solid #e5e7eb;
+    /* border: 1px solid #e5e7eb; */
     border-radius: 8px;
     overflow: hidden;
 }
@@ -98,6 +98,7 @@ body {
 
 .accordionContent {
     padding: 16px 20px;
+    border: none !important;
     background-color: #fff;
 }
 
