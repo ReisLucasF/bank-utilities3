@@ -1061,29 +1061,108 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const DEVICE_H = 876; // 844 de tela + bordas
         const LAYOUT_W = 428; // 422 do aparelho + botões laterais
-        const MARGEM = 16; // folga abaixo do aparelho
+        const MARGEM = 16; // folga acima/abaixo do aparelho
         const ALTURA_MINIMA = 420; // nunca reduz abaixo disso (janelas muito baixas)
+        const ACOMPANHAR_A_PARTIR_DE = 1024; // mesma quebra do layout em duas colunas (styles.css)
 
-        // Em telas largas o aparelho é "sticky" (styles.css): acompanha a rolagem só
-        // dentro da coluna do preview, sem sobrepor a interface do sistema ao redor.
-        // A escala faz ele caber inteiro na janela quando grudado no topo
-        // (notebooks com escala 125%/150%).
+        // Em telas largas o aparelho acompanha a rolagem só dentro da coluna do
+        // preview: gruda no topo da área visível e solta quando o formulário acaba,
+        // sem sobrepor a interface do sistema ao redor.
+        // Feito em JS (translateY) e não com position: sticky porque, dentro da
+        // master page do sistema, um ancestral com overflow quebra o sticky.
+        // Para descontar um cabeçalho FIXO do sistema, defina no CSS do sistema:
+        //   :root { --mockup-topo: 96px; }
+        const secao = outer.closest(".previewSection") || outer.parentElement;
+        let rolador = null; // contêiner que rola a página (null = a própria janela)
+        let deslocamentoBase = 0; // topo natural do aparelho dentro da seção
+        let acompanhar = false;
+        let agendado = false;
+
+        function acharRolador() {
+            for (let e = secao.parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
+                const oy = getComputedStyle(e).overflowY;
+                if (/(auto|scroll|overlay)/.test(oy) && e.scrollHeight > e.clientHeight + 1) return e;
+            }
+            return null;
+        }
+
+        function margemTopo() {
+            const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mockup-topo"));
+            return isNaN(v) ? MARGEM : v;
+        }
+
+        // Faixa vertical da tela em que o aparelho pode ficar visível
+        function areaVisivel() {
+            let topo = 0;
+            let base = window.innerHeight;
+            if (rolador) {
+                const r = rolador.getBoundingClientRect();
+                topo = Math.max(topo, r.top);
+                base = Math.min(base, r.bottom);
+            }
+            return { topo: topo + margemTopo(), base: base - MARGEM };
+        }
+
+        function posicionar() {
+            agendado = false;
+            if (!acompanhar) {
+                outer.style.transform = "";
+                return;
+            }
+            const s = secao.getBoundingClientRect();
+            const alturaAparelho = outer.offsetHeight;
+            const topoNatural = s.top + deslocamentoBase;
+            const maximo = Math.max(0, s.bottom - alturaAparelho - topoNatural); // não passa do fim da coluna
+            const desejado = areaVisivel().topo - topoNatural;
+            const y = Math.min(Math.max(desejado, 0), maximo);
+            outer.style.transform = y > 0 ? `translateY(${y}px)` : "";
+        }
+
+        function agendarPosicao() {
+            if (agendado) return;
+            agendado = true;
+            requestAnimationFrame(posicionar);
+        }
+
+        // A tela interna continua 390x844; o aparelho inteiro é reduzido para caber
+        // na largura da coluna e na altura visível (notebooks com escala 125%/150%).
         function ajustarEscala() {
             const disponivel = outer.clientWidth;
             if (disponivel <= 0) return;
-            const estilo = getComputedStyle(outer);
-            const topo = estilo.position === "sticky" ? (parseFloat(estilo.top) || 0) : MARGEM;
-            const alturaDisponivel = Math.max(window.innerHeight - topo - MARGEM, ALTURA_MINIMA);
-            const escala = Math.min(1, disponivel / LAYOUT_W, alturaDisponivel / DEVICE_H);
+            acompanhar = window.innerWidth >= ACOMPANHAR_A_PARTIR_DE;
+            rolador = acharRolador();
+            const area = areaVisivel();
+            const alturaVisivel = acompanhar ? area.base - area.topo : window.innerHeight - MARGEM * 2;
+            const escala = Math.min(1, disponivel / LAYOUT_W, Math.max(alturaVisivel, ALTURA_MINIMA) / DEVICE_H);
             device.style.transform = `translateX(-50%) scale(${escala})`;
             outer.style.height = `${DEVICE_H * escala}px`;
+            outer.style.transform = "";
+            deslocamentoBase = outer.getBoundingClientRect().top - secao.getBoundingClientRect().top;
+            posicionar();
         }
 
         ajustarEscala();
         if (typeof ResizeObserver !== "undefined") {
-            new ResizeObserver(ajustarEscala).observe(outer);
+            const ro = new ResizeObserver(agendarAjuste);
+            ro.observe(outer);
+            ro.observe(secao); // formulário cresce/diminui (accordions)
         }
-        window.addEventListener("resize", ajustarEscala);
+        let ajusteAgendado = false;
+        function agendarAjuste() {
+            if (ajusteAgendado) return;
+            ajusteAgendado = true;
+            requestAnimationFrame(() => { ajusteAgendado = false; ajustarEscala(); });
+        }
+        window.addEventListener("resize", agendarAjuste);
+        // capture: recebe a rolagem da janela e de qualquer contêiner da master page
+        document.addEventListener("scroll", (e) => {
+            const alvo = e.target;
+            if (alvo && alvo.nodeType === 1 && alvo !== rolador && alvo.contains(secao)) {
+                agendarAjuste(); // a página rola dentro de um contêiner que não era o esperado
+                return;
+            }
+            agendarPosicao();
+        }, { capture: true, passive: true });
     })();
 
     // Relógio da barra de status do mockup

@@ -991,13 +991,3 @@ body {
         background-color: #f7fafc;
     }
 
-/* ===== Mockup acompanha a rolagem só dentro da coluna do preview ===== */
-/* A coluna estica até a altura do formulário; o aparelho gruda no topo da área
-   rolável e solta quando o formulário acaba, sem sobrepor cabeçalho/menu do sistema.
-   Para descontar um cabeçalho fixo do sistema, ajuste --mockup-topo. */
-@media (min-width: 1024px) {
-    .iphone13Outer {
-        position: sticky;
-        top: var(--mockup-topo, 16px);
-    }
-}
