@@ -1,13 +1,78 @@
 [
   {
-    "nome": "ic_base_help_circle.svg",
-    "descricao": "Ajuda",
-    "caminho": "ic_base_help_circle.svg"
+    "nome": "ic_base_plus_circle.svg",
+    "descricao": "Adicionar",
+    "caminho": "ic_base_plus_circle.svg"
   },
   {
-    "nome": "ic_base_check_verified_blue.svg",
-    "descricao": "Verificado",
-    "caminho": "ic_base_check_verified_blue.svg"
+    "nome": "ic_base_alert_circle.svg",
+    "descricao": "Alerta",
+    "caminho": "ic_base_alert_circle.svg"
+  },
+  {
+    "nome": "ic_base_boleto.svg",
+    "descricao": "Boleto",
+    "caminho": "ic_base_boleto.svg"
+  },
+  {
+    "nome": "ic_base_star_08.svg",
+    "descricao": "Brilho",
+    "caminho": "ic_base_star_08.svg"
+  },
+  {
+    "nome": "ic_base_search.svg",
+    "descricao": "Busca",
+    "caminho": "ic_base_search.svg"
+  },
+  {
+    "nome": "ic_base_unlocked_02.svg",
+    "descricao": "Cadeado aberto",
+    "caminho": "ic_base_unlocked_02.svg"
+  },
+  {
+    "nome": "ic_base_calendar.svg",
+    "descricao": "Calendário",
+    "caminho": "ic_base_calendar.svg"
+  },
+  {
+    "nome": "ic_base_shopping_cart.svg",
+    "descricao": "Carrinho de compras",
+    "caminho": "ic_base_shopping_cart.svg"
+  },
+  {
+    "nome": "ic_base_credit_card.svg",
+    "descricao": "Cartão de crédito",
+    "caminho": "ic_base_credit_card.svg"
+  },
+  {
+    "nome": "ic_base_currency_dollar_circle.svg",
+    "descricao": "Cifrão",
+    "caminho": "ic_base_currency_dollar_circle.svg"
+  },
+  {
+    "nome": "ic_base_piggy_bank_01.svg",
+    "descricao": "Cofrinho",
+    "caminho": "ic_base_piggy_bank_01.svg"
+  },
+  {
+    "nome": "ic_base_check_circle.svg",
+    "descricao": "Confirmado",
+    "caminho": "ic_base_check_circle.svg"
+  },
+  {
+    "nome": "ic_base_file_search_01.svg",
+    "descricao": "Consulta de documento",
+    "caminho": "ic_base_file_search_01.svg"
+  },
+  {
+    "nome": "ic_base_tooth.svg",
+    "descricao": "Dente",
+    "caminho": "ic_base_tooth.svg"
+  },
+  {
+    "nome": "ic_base_shield_check.svg",
+    "descricao": "Escudo (segurança)",
+    "caminho": "ic_base_shield_check.svg"
   },
   {
     "nome": "ic_base_stethoscope.svg",
@@ -15,9 +80,44 @@
     "caminho": "ic_base_stethoscope.svg"
   },
   {
-    "nome": "ic_base_ticket_03.svg",
-    "descricao": "Ticket",
-    "caminho": "ic_base_ticket_03.svg"
+    "nome": "ic_base_star_01.svg",
+    "descricao": "Estrela",
+    "caminho": "ic_base_star_01.svg"
+  },
+  {
+    "nome": "ic_base_tag_01.svg",
+    "descricao": "Etiqueta",
+    "caminho": "ic_base_tag_01.svg"
+  },
+  {
+    "nome": "ic_base_face_id.svg",
+    "descricao": "Face ID",
+    "caminho": "ic_base_face_id.svg"
+  },
+  {
+    "nome": "ic_base_line_chart_up_03.svg",
+    "descricao": "Gráfico em alta",
+    "caminho": "ic_base_line_chart_up_03.svg"
+  },
+  {
+    "nome": "ic_base_message.svg",
+    "descricao": "Mensagem",
+    "caminho": "ic_base_message.svg"
+  },
+  {
+    "nome": "ic_base_coins_hand.svg",
+    "descricao": "Moedas na mão",
+    "caminho": "ic_base_coins_hand.svg"
+  },
+  {
+    "nome": "ic_base_laptop_02.svg",
+    "descricao": "Notebook",
+    "caminho": "ic_base_laptop_02.svg"
+  },
+  {
+    "nome": "ic_duotone_open_finance.svg",
+    "descricao": "Open Finance",
+    "caminho": "ic_duotone_open_finance.svg"
   },
   {
     "nome": "ic_base_paw.svg",
@@ -25,8 +125,43 @@
     "caminho": "ic_base_paw.svg"
   },
   {
-    "nome": "ic_base_brain_02.svg",
-    "descricao": "Cérebro",
-    "caminho": "ic_base_brain_02.svg"
+    "nome": "ic_base_pix.svg",
+    "descricao": "Pix",
+    "caminho": "ic_base_pix.svg"
+  },
+  {
+    "nome": "ic_base_lightning.svg",
+    "descricao": "Raio",
+    "caminho": "ic_base_lightning.svg"
+  },
+  {
+    "nome": "ic_base_receipt_01.svg",
+    "descricao": "Recibo",
+    "caminho": "ic_base_receipt_01.svg"
+  },
+  {
+    "nome": "ic_base_clock.svg",
+    "descricao": "Relógio",
+    "caminho": "ic_base_clock.svg"
+  },
+  {
+    "nome": "ic_base_ticket_03.svg",
+    "descricao": "Ticket",
+    "caminho": "ic_base_ticket_03.svg"
+  },
+  {
+    "nome": "ic_base_switch_horizontal.svg",
+    "descricao": "Troca",
+    "caminho": "ic_base_switch_horizontal.svg"
+  },
+  {
+    "nome": "ic_base_user_square.svg",
+    "descricao": "Usuário",
+    "caminho": "ic_base_user_square.svg"
+  },
+  {
+    "nome": "ic_base_viva.svg",
+    "descricao": "Viva",
+    "caminho": "ic_base_viva.svg"
   }
 ]
