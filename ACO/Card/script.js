@@ -151,33 +151,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const DEVICE_H = 876; // 844 de tela + bordas
         const LAYOUT_W = 428; // 422 do aparelho + botões laterais
-        const MARGEM = 16; // folga acima e abaixo do aparelho
+        const MARGEM = 16; // folga abaixo do aparelho
         const ALTURA_MINIMA = 420; // nunca reduz abaixo disso (janelas muito baixas)
-        const FIXAR_A_PARTIR_DE = 1024; // mesma quebra do layout em duas colunas (styles.css)
 
-        // Em telas largas o aparelho fica fixo na tela (position: fixed) e não
-        // acompanha a rolagem do formulário; cabe na altura da janela (notebooks
-        // com escala 125%/150%). Só recalcula ao redimensionar, nunca ao rolar.
+        // Em telas largas o aparelho é "sticky" (styles.css): acompanha a rolagem só
+        // dentro da coluna do preview, sem sobrepor a interface do sistema ao redor.
+        // A escala faz ele caber inteiro na janela quando grudado no topo
+        // (notebooks com escala 125%/150%).
         function ajustarEscala() {
             const disponivel = outer.clientWidth;
             if (disponivel <= 0) return;
-            const fixar = window.innerWidth >= FIXAR_A_PARTIR_DE;
-            const alturaDisponivel = Math.max(window.innerHeight - MARGEM * 2, ALTURA_MINIMA);
+            const estilo = getComputedStyle(outer);
+            const topo = estilo.position === "sticky" ? (parseFloat(estilo.top) || 0) : MARGEM;
+            const alturaDisponivel = Math.max(window.innerHeight - topo - MARGEM, ALTURA_MINIMA);
             const escala = Math.min(1, disponivel / LAYOUT_W, alturaDisponivel / DEVICE_H);
             device.style.transform = `translateX(-50%) scale(${escala})`;
             outer.style.height = `${DEVICE_H * escala}px`;
-            if (fixar) {
-                const r = outer.getBoundingClientRect();
-                device.style.position = "fixed";
-                device.style.top = `${MARGEM}px`;
-                device.style.left = `${r.left + r.width / 2}px`;
-                device.style.zIndex = "30"; // abaixo dos modais
-            } else {
-                device.style.position = "";
-                device.style.top = "";
-                device.style.left = "";
-                device.style.zIndex = "";
-            }
         }
 
         ajustarEscala();

@@ -137,3 +137,12 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Telas largas: a coluna estica até a altura da esquerda para o mockup (sticky)
+   acompanhar a rolagem dentro dela */
+@media (min-width: 1025px) {
+    .rightColumn {
+        align-self: stretch;
+        align-items: flex-start;
+    }
+}

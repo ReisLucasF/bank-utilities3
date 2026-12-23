@@ -194,7 +194,7 @@ const PhoneMockup = ({ parsed }) => {
 
     if (parsed.type === "popup") {
         return (
-            <IPhone13Frame statusBarTheme="light" fixarAPartirDe={1025}>
+            <IPhone13Frame statusBarTheme="light" grudarAPartirDe={1025}>
                 <div className={popupStyles.phoneScreen}>
                     {/* Interface do app por trás do popup */}
                     <div className={cardStyles.phoneScreen}>
@@ -209,7 +209,7 @@ const PhoneMockup = ({ parsed }) => {
     }
 
     return (
-        <IPhone13Frame statusBarBg="#f5f6f8" fixarAPartirDe={1025}>
+        <IPhone13Frame statusBarBg="#f5f6f8" grudarAPartirDe={1025}>
             <div className={cardStyles.phoneScreen}>
                 <AppHomeMock>
                     <CardPreview data={parsed} />

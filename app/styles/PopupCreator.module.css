@@ -636,3 +636,10 @@
 .layout335 {
   height: 100%;
 }
+
+/* Telas largas: o mockup (sticky) começa no topo da coluna do preview */
+@media (min-width: 1024px) {
+  .previewSection {
+    align-items: flex-start;
+  }
+}

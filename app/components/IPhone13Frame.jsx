@@ -39,19 +39,20 @@ function formatTime() {
  * Props:
  * - statusBarTheme: "dark" (ícones pretos) | "light" (ícones brancos)
  * - statusBarBg: cor de fundo da barra de status (padrão transparente)
- * - fixarAPartirDe: largura mínima da janela (px) em que o aparelho fica fixo
- *   na tela (position: fixed), sem acompanhar a rolagem do formulário.
- *   Abaixo disso (preview empilhado abaixo do formulário) segue o fluxo normal.
+ * - grudarAPartirDe: largura mínima da janela (px) em que o aparelho fica
+ *   "sticky": acompanha a rolagem só dentro da coluna do preview (logo abaixo
+ *   do cabeçalho fixo) e solta quando o formulário acaba, sem sobrepor o resto
+ *   da página. Abaixo disso (preview empilhado) segue o fluxo normal.
  */
 export default function IPhone13Frame({
   children,
   statusBarTheme = "dark",
   statusBarBg = "transparent",
-  fixarAPartirDe = 1024,
+  grudarAPartirDe = 1024,
 }) {
   const outerRef = useRef(null);
   const [scale, setScale] = useState(1);
-  const [fixo, setFixo] = useState(null); // { top, left } quando fixo na tela
+  const [topoSticky, setTopoSticky] = useState(null); // px, quando grudado
   const [time, setTime] = useState("");
 
   useIsoLayoutEffect(() => {
@@ -60,20 +61,15 @@ export default function IPhone13Frame({
     const update = () => {
       const available = el.clientWidth;
       if (available <= 0) return;
-      const fixar = window.innerWidth >= fixarAPartirDe;
-      // Fixo: fica logo abaixo do cabeçalho e cabe na altura restante da janela
-      // (notebooks com escala 125%/150%). Só muda ao redimensionar, nunca ao rolar.
-      const top = fixar ? alturaCabecalhoFixo() + MARGEM : 0;
-      const availableH = window.innerHeight - top - MARGEM * (fixar ? 1 : 2);
+      const grudar = window.innerWidth >= grudarAPartirDe;
+      // Grudado: fica logo abaixo do cabeçalho fixo e cabe inteiro na altura
+      // restante da janela (notebooks com escala 125%/150%).
+      const top = grudar ? alturaCabecalhoFixo() + MARGEM : 0;
+      const availableH = window.innerHeight - top - MARGEM * (grudar ? 1 : 2);
       setScale(
         Math.min(1, available / LAYOUT_W, Math.max(availableH, MIN_H) / DEVICE_H),
       );
-      if (fixar) {
-        const r = el.getBoundingClientRect();
-        setFixo({ top, left: r.left + r.width / 2 });
-      } else {
-        setFixo(null);
-      }
+      setTopoSticky(grudar ? top : null);
     };
     update();
     const ro = new ResizeObserver(update);
@@ -83,7 +79,7 @@ export default function IPhone13Frame({
       ro.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [fixarAPartirDe]);
+  }, [grudarAPartirDe]);
 
   useEffect(() => {
     setTime(formatTime());
@@ -97,7 +93,10 @@ export default function IPhone13Frame({
     <div
       ref={outerRef}
       className={styles.outer}
-      style={{ height: DEVICE_H * scale }}
+      style={{
+        height: DEVICE_H * scale,
+        ...(topoSticky !== null && { position: "sticky", top: topoSticky }),
+      }}
     >
       <div
         className={styles.device}
@@ -105,12 +104,6 @@ export default function IPhone13Frame({
           width: DEVICE_W,
           height: DEVICE_H,
           transform: `translateX(-50%) scale(${scale})`,
-          ...(fixo && {
-            position: "fixed",
-            top: fixo.top,
-            left: fixo.left,
-            zIndex: 30, // abaixo do cabeçalho (40) e dos modais
-          }),
         }}
       >
         {/* Botões laterais */}
