@@ -36,6 +36,10 @@ body {
 
     .previewSection {
         width: 50%;
+        /* Fica visível ao rolar o formulário; o aparelho é reduzido para caber na altura da janela */
+        position: sticky;
+        top: 16px;
+        align-self: flex-start;
     }
 }
 

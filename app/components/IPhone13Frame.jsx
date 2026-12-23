@@ -10,6 +10,8 @@ const BUTTON_OUT = 3; // quanto os botões laterais saltam para fora
 const DEVICE_W = SCREEN_W + 2 * (BEZEL + FRAME);
 const DEVICE_H = SCREEN_H + 2 * (BEZEL + FRAME);
 const LAYOUT_W = DEVICE_W + 2 * BUTTON_OUT;
+const VIEWPORT_MARGIN = 32; // folga vertical para o aparelho caber inteiro na janela
+const MIN_H = 420; // nunca reduz abaixo disso (janelas muito baixas rolam)
 
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -45,12 +47,21 @@ export default function IPhone13Frame({
     if (!el) return;
     const update = () => {
       const available = el.clientWidth;
-      if (available > 0) setScale(Math.min(1, available / LAYOUT_W));
+      if (available <= 0) return;
+      // Também cabe na altura da janela (notebooks com escala 125%/150%)
+      const availableH = window.innerHeight - VIEWPORT_MARGIN;
+      setScale(
+        Math.min(1, available / LAYOUT_W, Math.max(availableH, MIN_H) / DEVICE_H),
+      );
     };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener("resize", update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
   useEffect(() => {

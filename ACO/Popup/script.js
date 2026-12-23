@@ -1054,11 +1054,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const DEVICE_H = 876; // 844 de tela + bordas
         const LAYOUT_W = 428; // 422 do aparelho + botões laterais
+        const MARGEM_VERTICAL = 32; // folga para o aparelho caber inteiro na janela
+        const ALTURA_MINIMA = 420; // nunca reduz abaixo disso (janelas muito baixas rolam)
 
         function ajustarEscala() {
             const disponivel = outer.clientWidth;
             if (disponivel <= 0) return;
-            const escala = Math.min(1, disponivel / LAYOUT_W);
+            // Também cabe na altura da janela (notebooks com escala 125%/150%)
+            const alturaDisponivel = Math.max(window.innerHeight - MARGEM_VERTICAL, ALTURA_MINIMA);
+            const escala = Math.min(1, disponivel / LAYOUT_W, alturaDisponivel / DEVICE_H);
             device.style.transform = `translateX(-50%) scale(${escala})`;
             outer.style.height = `${DEVICE_H * escala}px`;
         }
@@ -1066,9 +1070,8 @@ document.addEventListener("DOMContentLoaded", function () {
         ajustarEscala();
         if (typeof ResizeObserver !== "undefined") {
             new ResizeObserver(ajustarEscala).observe(outer);
-        } else {
-            window.addEventListener("resize", ajustarEscala);
         }
+        window.addEventListener("resize", ajustarEscala);
     })();
 
     // Relógio da barra de status do mockup
