@@ -430,6 +430,47 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    // Regras da imagem por layout (mesmas do app React: PopupCreator.jsx)
+    const LIMITE_IMAGEM_KB = 100;
+    const REGRAS_IMAGEM_POPUP = {
+        "335": { largura: 660, altura: 1267, exata: false }, // no máximo
+        "334": { largura: 500, altura: 500, exata: false }, // no máximo
+        "333": { largura: 603, altura: 339, exata: true } // exatamente
+    };
+
+    function descreverRegraImagem(layout) {
+        const r = REGRAS_IMAGEM_POPUP[layout];
+        const peso = `até ${LIMITE_IMAGEM_KB} KB`;
+        if (!r) return peso;
+        return `${r.exata ? "exatamente" : "até"} ${r.largura} × ${r.altura} px, ${peso}`;
+    }
+
+    // Mensagem de erro da imagem para o layout, ou "" se estiver dentro das regras
+    function erroImagemPopup(layout, largura, altura, bytes) {
+        const r = REGRAS_IMAGEM_POPUP[layout];
+        if (r) {
+            if (r.exata && (largura !== r.largura || altura !== r.altura)) {
+                return `A imagem do layout ${layout} deve ter exatamente ${r.largura}x${r.altura} pixels (a selecionada tem ${largura}x${altura}).`;
+            }
+            if (!r.exata && (largura > r.largura || altura > r.altura)) {
+                return `A resolução da imagem para o layout ${layout} não pode ultrapassar ${r.largura}x${r.altura} pixels (a selecionada tem ${largura}x${altura}).`;
+            }
+        }
+        if (bytes > LIMITE_IMAGEM_KB * 1024) {
+            return `O tamanho da imagem não pode ultrapassar ${LIMITE_IMAGEM_KB}KB (a selecionada tem ${Math.ceil(bytes / 1024)}KB).`;
+        }
+        return "";
+    }
+
+    const regraImagem = document.getElementById("regraImagem");
+    function atualizarRegraImagem() {
+        if (regraImagem) {
+            regraImagem.textContent = `Layout ${selecionarLayoutSelect.value}: ${descreverRegraImagem(selecionarLayoutSelect.value)}`;
+        }
+    }
+    atualizarRegraImagem();
+    selecionarLayoutSelect.addEventListener("change", atualizarRegraImagem);
+
     function verificarResolucaoImagem(file) {
         return new Promise((resolve, reject) => {
             if (!file) {
@@ -441,28 +482,14 @@ document.addEventListener("DOMContentLoaded", function () {
             const tipoLayout = selecionarLayoutSelect.value;
 
             img.onload = () => {
-                // Layout 333: imagem retangular, sem limite de 500x500
-                const imageSizeExceeded =
-                    (tipoLayout === "335" && (img.width > 660 || img.height > 1267)) ||
-                    (tipoLayout === "334" && (img.width > 500 || img.height > 500));
-
-                if (imageSizeExceeded) {
-                    const message = tipoLayout === "335" ? "A resolução da imagem para esse tipo de layout não pode ultrapassar 660x1267 pixels." :
-                        "A resolução da imagem para esse tipo de layout não pode ultrapassar 500x500 pixels.";
-                    showModal("Erro", message);
-                    statusArquivo.textContent = `Erro: resolução da imagem muito alta para o layout ${tipoLayout}`;
+                const erro = erroImagemPopup(tipoLayout, img.width, img.height, file.size);
+                if (erro) {
+                    showModal("Erro", erro);
+                    statusArquivo.textContent = `Erro: ${erro}`;
                     statusArquivo.style.color = "red";
-                    reject(new Error(message));
+                    reject(new Error(erro));
                 } else {
-                    const limiteTamanhoBytes = 100 * 1024; // 100KB
-                    if (file.size > limiteTamanhoBytes) {
-                        showModal("Erro", "O tamanho da imagem não pode ultrapassar 100KB.");
-                        statusArquivo.textContent = "Erro: tamanho da imagem excede o limite de 100KB";
-                        statusArquivo.style.color = "red";
-                        reject(new Error("Tamanho da imagem excede o limite de 100KB."));
-                    } else {
-                        resolve();
-                    }
+                    resolve();
                 }
             };
 
@@ -1504,6 +1531,7 @@ document.addEventListener("DOMContentLoaded", function () {
         numeroAcaoInput.value = d.numeroAcao;
         // Sem aplicarPadroesLayout333: os valores vêm todos do script
         selecionarLayoutSelect.value = d.layout;
+        atualizarRegraImagem();
         tituloInput.value = d.titulo;
         subtituloInput.value = d.subtitulo;
         textoCTAInput.value = d.textoCTA;

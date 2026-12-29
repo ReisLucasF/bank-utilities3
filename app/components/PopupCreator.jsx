@@ -14,6 +14,38 @@ const TAMANHO_TITULO_FORM = { 1: "40", 2: "50", 3: "65" };
 const TAMANHO_SUBTITULO_FORM = { 1: "22", 2: "28", 3: "32" };
 const ICONE_PADRAO_333 = "ic_base_stethoscope.svg";
 
+// Regras da imagem por layout (mesmas do ACO/Popup/script.js)
+const LIMITE_IMAGEM_KB = 100;
+const REGRAS_IMAGEM_POPUP = {
+  335: { largura: 660, altura: 1267, exata: false }, // no máximo
+  334: { largura: 500, altura: 500, exata: false }, // no máximo
+  333: { largura: 603, altura: 339, exata: true }, // exatamente
+};
+
+const descreverRegraImagem = (layout) => {
+  const r = REGRAS_IMAGEM_POPUP[layout];
+  const peso = `até ${LIMITE_IMAGEM_KB} KB`;
+  if (!r) return peso;
+  return `${r.exata ? "exatamente" : "até"} ${r.largura} × ${r.altura} px, ${peso}`;
+};
+
+// Mensagem de erro da imagem para o layout, ou "" se estiver dentro das regras
+const erroImagemPopup = (layout, largura, altura, bytes) => {
+  const r = REGRAS_IMAGEM_POPUP[layout];
+  if (r) {
+    if (r.exata && (largura !== r.largura || altura !== r.altura)) {
+      return `A imagem do layout ${layout} deve ter exatamente ${r.largura}x${r.altura} pixels (a selecionada tem ${largura}x${altura}).`;
+    }
+    if (!r.exata && (largura > r.largura || altura > r.altura)) {
+      return `A resolução da imagem para o layout ${layout} não pode ultrapassar ${r.largura}x${r.altura} pixels (a selecionada tem ${largura}x${altura}).`;
+    }
+  }
+  if (bytes > LIMITE_IMAGEM_KB * 1024) {
+    return `O tamanho da imagem não pode ultrapassar ${LIMITE_IMAGEM_KB}KB (a selecionada tem ${Math.ceil(bytes / 1024)}KB).`;
+  }
+  return "";
+};
+
 const PopupCreator = () => {
   // Estados para gerenciar os valores do formulário
   const [numeroAcao, setNumeroAcao] = useState("");
@@ -190,6 +222,20 @@ const PopupCreator = () => {
       setStatusArquivo(`Arquivo selecionado: ${file.name}`);
       setStatusArquivoCor("green");
 
+      // Avisa já na seleção se a imagem não serve para o layout atual
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const erro = erroImagemPopup(tipoLayout, img.width, img.height, file.size);
+        setStatusArquivo(
+          erro ||
+            `Arquivo selecionado: ${file.name} (${img.width}x${img.height}, ${Math.ceil(file.size / 1024)} KB)`,
+        );
+        setStatusArquivoCor(erro ? "red" : "green");
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+
       const reader = new FileReader();
       reader.onloadend = () => {
         setImagemPreview(reader.result);
@@ -253,42 +299,14 @@ const PopupCreator = () => {
       const img = new Image();
 
       img.onload = () => {
-        if (tipoLayout === "335" && (img.width > 660 || img.height > 1267)) {
-          alert(
-            "A resolução da imagem para esse tipo de layout não pode ultrapassar 660x1267 pixels.",
-          );
-          setStatusArquivo(
-            "Erro: resolução da imagem muito alta para o layout 335",
-          );
+        const erro = erroImagemPopup(tipoLayout, img.width, img.height, imagem.size);
+        if (erro) {
+          alert(erro);
+          setStatusArquivo(`Erro: ${erro}`);
           setStatusArquivoCor("red");
-          reject(new Error("Resolução da imagem muito alta para o layout 335"));
-        } else if (
-          tipoLayout === "334" &&
-          (img.width > 500 || img.height > 500)
-        ) {
-          alert(
-            "A resolução da imagem para esse tipo de layout não pode ultrapassar 500x500 pixels.",
-          );
-          setStatusArquivo(
-            "Erro: resolução da imagem muito alta para o layout 334",
-          );
-          setStatusArquivoCor("red");
-          reject(new Error("Resolução da imagem muito alta para o layout 334"));
+          reject(new Error(erro));
         } else {
-          // Layout 333: imagem retangular, sem limite de 500x500
-          // Verificar o tamanho do arquivo da imagem (limite de 100KB)
-          const limiteTamanhoBytes = 1000 * 1024; // 100 KB em bytes
-          if (imagem.size > limiteTamanhoBytes) {
-            alert("O tamanho da imagem não pode ultrapassar 100KB.");
-            setStatusArquivo(
-              "Erro: tamanho da imagem excede o limite de 100KB",
-            );
-            setStatusArquivoCor("red");
-            reject(new Error("Tamanho da imagem excede o limite de 100KB."));
-          } else {
-            // Se a resolução e o tamanho estiverem dentro dos limites permitidos
-            resolve();
-          }
+          resolve();
         }
       };
 
@@ -745,6 +763,12 @@ const PopupCreator = () => {
                       style={{ color: statusArquivoCor }}
                     >
                       {statusArquivo}
+                    </span>
+                    <span
+                      className={styles.statusArquivo}
+                      style={{ display: "block", color: "#718096" }}
+                    >
+                      Layout {tipoLayout}: {descreverRegraImagem(tipoLayout)}
                     </span>
                   </div>
                 </div>
