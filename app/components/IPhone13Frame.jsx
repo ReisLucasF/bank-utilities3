@@ -10,15 +10,8 @@ const BUTTON_OUT = 3; // quanto os botões laterais saltam para fora
 const DEVICE_W = SCREEN_W + 2 * (BEZEL + FRAME);
 const DEVICE_H = SCREEN_H + 2 * (BEZEL + FRAME);
 const LAYOUT_W = DEVICE_W + 2 * BUTTON_OUT;
-const MARGEM = 16; // folga acima e abaixo do aparelho
-const MIN_H = 420; // nunca reduz abaixo disso (janelas muito baixas)
-
-// Altura de um cabeçalho fixo no topo da página (topbar do Layout), se houver
-function alturaCabecalhoFixo() {
-  const header = document.querySelector("header");
-  if (!header || getComputedStyle(header).position !== "fixed") return 0;
-  return Math.max(0, header.getBoundingClientRect().bottom);
-}
+const VIEWPORT_MARGIN = 32; // folga vertical para o aparelho caber inteiro na janela
+const MIN_H = 420; // nunca reduz abaixo disso (janelas muito baixas rolam)
 
 const useIsoLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -39,20 +32,14 @@ function formatTime() {
  * Props:
  * - statusBarTheme: "dark" (ícones pretos) | "light" (ícones brancos)
  * - statusBarBg: cor de fundo da barra de status (padrão transparente)
- * - grudarAPartirDe: largura mínima da janela (px) em que o aparelho fica
- *   "sticky": acompanha a rolagem só dentro da coluna do preview (logo abaixo
- *   do cabeçalho fixo) e solta quando o formulário acaba, sem sobrepor o resto
- *   da página. Abaixo disso (preview empilhado) segue o fluxo normal.
  */
 export default function IPhone13Frame({
   children,
   statusBarTheme = "dark",
   statusBarBg = "transparent",
-  grudarAPartirDe = 1024,
 }) {
   const outerRef = useRef(null);
   const [scale, setScale] = useState(1);
-  const [topoSticky, setTopoSticky] = useState(null); // px, quando grudado
   const [time, setTime] = useState("");
 
   useIsoLayoutEffect(() => {
@@ -61,15 +48,11 @@ export default function IPhone13Frame({
     const update = () => {
       const available = el.clientWidth;
       if (available <= 0) return;
-      const grudar = window.innerWidth >= grudarAPartirDe;
-      // Grudado: fica logo abaixo do cabeçalho fixo e cabe inteiro na altura
-      // restante da janela (notebooks com escala 125%/150%).
-      const top = grudar ? alturaCabecalhoFixo() + MARGEM : 0;
-      const availableH = window.innerHeight - top - MARGEM * (grudar ? 1 : 2);
+      // Também cabe na altura da janela (notebooks com escala 125%/150%)
+      const availableH = window.innerHeight - VIEWPORT_MARGIN;
       setScale(
         Math.min(1, available / LAYOUT_W, Math.max(availableH, MIN_H) / DEVICE_H),
       );
-      setTopoSticky(grudar ? top : null);
     };
     update();
     const ro = new ResizeObserver(update);
@@ -79,7 +62,7 @@ export default function IPhone13Frame({
       ro.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [grudarAPartirDe]);
+  }, []);
 
   useEffect(() => {
     setTime(formatTime());
@@ -93,10 +76,7 @@ export default function IPhone13Frame({
     <div
       ref={outerRef}
       className={styles.outer}
-      style={{
-        height: DEVICE_H * scale,
-        ...(topoSticky !== null && { position: "sticky", top: topoSticky }),
-      }}
+      style={{ height: DEVICE_H * scale }}
     >
       <div
         className={styles.device}

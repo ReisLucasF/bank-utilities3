@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ImageIcon } from "lucide-react";
 import styles from "/styles/PopupCreator.module.css";
+import { textoRicoParaHtml } from "./TextoRico";
 
 // Biblioteca de ícones do layout 333 (campo Complemento.Icone).
 // Para adicionar um ícone: coloque o .svg/.png em public/icones-popup/ e
@@ -138,9 +139,9 @@ const Popup333Preview = ({
               color: corSubtitulo || "#000000",
               fontSize: fontSizeSubtitle,
             }}
-          >
-            {subtitulo}
-          </div>
+            // Só o subtítulo aceita <b>, <i>, <u> e <br> (ver TextoRico.jsx)
+            dangerouslySetInnerHTML={{ __html: textoRicoParaHtml(subtitulo) }}
+          />
         </div>
 
         <div className={styles.popup333Actions}>

@@ -119,6 +119,71 @@ document.addEventListener("DOMContentLoaded", function () {
     const fundoSection = document.getElementById("fundoSection");
     const linkSection = document.getElementById("linkSection");
 
+    // Layout 333: tamanhos de fonte e cores travados nos padrões de PADROES_333.
+    // Os campos de tamanho e de cor (class="estiloEditavel" no HTML) somem do
+    // formulário e o cadastro/script sai sempre com estes valores (também ao
+    // importar um script 333 com outros valores).
+    // Se a regra mudar, troque ESTILO_FIXO_333 para false: os campos voltam.
+    const ESTILO_FIXO_333 = true;
+    const PADROES_333 = {
+        corInicio: "#ffffff",
+        corFim: "#ffffff",
+        corTitulo: "#000000",
+        corSubtitulo: "#000000",
+        corTextoCTA: "#ffffff",
+        corFundoCTA: "#1E33DE",
+        corBordaCTA: "#1E33DE",
+        corBotaoFechar: "#1E33DE",
+        tamanhoTitulo: "50",   // Médio -> TamanhoTitulo 2
+        tamanhoSubtitulo: "22" // Pequeno -> TamanhoSubtitulo 1
+    };
+
+    function estiloTravado333() {
+        return ESTILO_FIXO_333 && selecionarLayoutSelect.value === "333";
+    }
+
+    // Texto rico do layout 333 (só no subtítulo; o título é texto puro): o texto vai para o script
+    // como está, com as tags abaixo, e o preview as renderiza. Outra tag (ou tag
+    // com atributos) aparece como texto no preview e barra o cadastro/script.
+    const TAGS_TEXTO_RICO = "<b>, <i>, <u> e <br>";
+    const TAG_PERMITIDA = /^<\/?(b|strong|i|em|u)>$|^<br\s*\/?>$/i;
+
+    function textoRicoParaHtml(texto) {
+        return String(texto == null ? "" : texto)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/&lt;(\/?)(b|strong|i|em|u)&gt;/gi, "<$1$2>")
+            .replace(/&lt;br\s*\/?&gt;/gi, "<br>");
+    }
+
+    function tagsNaoPermitidas(texto) {
+        return (String(texto == null ? "" : texto).match(/<\/?[a-z][^>]*>/gi) || [])
+            .filter(function (tag) { return !TAG_PERMITIDA.test(tag); });
+    }
+
+    // Barras B / I / U / quebra de linha: envolvem a seleção do campo com a tag
+    document.querySelectorAll(".richTextBar").forEach(function (barra) {
+        const campo = document.getElementById(barra.dataset.alvo);
+        barra.querySelectorAll(".richTextBtn").forEach(function (botao) {
+            // mousedown sem foco: a seleção do campo não se perde
+            botao.addEventListener("mousedown", function (e) { e.preventDefault(); });
+            botao.addEventListener("click", function (e) {
+                e.preventDefault();
+                const abre = botao.dataset.abre || "";
+                const fecha = botao.dataset.fecha || "";
+                const valor = campo.value;
+                const ini = campo.selectionStart == null ? valor.length : campo.selectionStart;
+                const fim = campo.selectionEnd == null ? valor.length : campo.selectionEnd;
+                campo.value = valor.slice(0, ini) + abre + valor.slice(ini, fim) + fecha + valor.slice(fim);
+                campo.focus();
+                campo.setSelectionRange(ini + abre.length, fim + abre.length);
+                campo.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+        });
+    });
+
     // Campos exclusivos do layout 333 (Complemento.Icone / Complemento.TextoTag)
     const tagIconeSection = document.getElementById("tagIconeSection");
     const tagIconeCampos = document.getElementById("tagIconeCampos");
@@ -343,15 +408,33 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    // Cores e tamanhos em vigor: os do formulário, ou os padrões no 333 travado
+    function estiloEfetivo() {
+        if (estiloTravado333()) return PADROES_333;
+        return {
+            corInicio: corInicioInput.value,
+            corFim: corFimInput.value,
+            corTitulo: corTituloInput.value,
+            corSubtitulo: corSubtituloInput.value,
+            corTextoCTA: corTextoCTAInput.value,
+            corFundoCTA: corFundoCTAInput.value,
+            corBordaCTA: corBordaCTAInput.value,
+            corBotaoFechar: corBtnFecharInput.value,
+            tamanhoTitulo: tamanhoTituloSelect.value,
+            tamanhoSubtitulo: tamanhoSubtituloSelect.value
+        };
+    }
+
     function updatePreview() {
         const tipoLayout = selecionarLayoutSelect.value;
+        const e = estiloEfetivo(); // 333 travado: padrões, mesmo com campo escondido alterado
 
         // Esconde/mostra previews de acordo com o layout
         popupPreviewFull.style.display = tipoLayout === "335" ? "block" : "none";
         popupPreview333.style.display = tipoLayout === "333" ? "flex" : "none";
         popupPreview334.style.display = tipoLayout === "334" ? "flex" : "none";
 
-        const gradiente = `linear-gradient(45deg, ${corInicioInput.value}, ${corFimInput.value})`;
+        const gradiente = `linear-gradient(45deg, ${e.corInicio}, ${e.corFim})`;
         popup333Sheet.style.backgroundImage = tipoLayout === "333" ? gradiente : "none";
         popupPreview334.style.backgroundImage = tipoLayout === "334" ? gradiente : "none";
 
@@ -365,28 +448,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Lógica de tamanho de fonte
         const fontSizeTitle =
-            tamanhoTituloSelect.value === "65" ? "20pt" :
-                tamanhoTituloSelect.value === "50" ? "18pt" : "15pt";
+            e.tamanhoTitulo === "65" ? "20pt" :
+                e.tamanhoTitulo === "50" ? "18pt" : "15pt";
         const fontSizeSubtitle =
-            tamanhoSubtituloSelect.value === "32" ? "15pt" :
-                tamanhoSubtituloSelect.value === "28" ? "14pt" : "13pt";
+            e.tamanhoSubtitulo === "32" ? "15pt" :
+                e.tamanhoSubtitulo === "28" ? "14pt" : "13pt";
 
         // Layout 333: bottom sheet com tag, título, subtítulo, CTA e botão fechar contornado
         popupTitle333.textContent = tituloInput.value;
-        popupTitle333.style.color = corTituloInput.value || "#000000";
+        popupTitle333.style.color = e.corTitulo || "#000000";
         popupTitle333.style.fontSize = fontSizeTitle;
 
-        popupSubtitle333.textContent = subtituloInput.value;
-        popupSubtitle333.style.color = corSubtituloInput.value || "#000000";
+        popupSubtitle333.innerHTML = textoRicoParaHtml(subtituloInput.value);
+        popupSubtitle333.style.color = e.corSubtitulo || "#000000";
         popupSubtitle333.style.fontSize = fontSizeSubtitle;
 
         popupCTA333.textContent = textoCTAInput.value;
-        popupCTA333.style.color = corTextoCTAInput.value;
-        popupCTA333.style.backgroundColor = corFundoCTAInput.value;
-        popupCTA333.style.border = `1px solid ${corBordaCTAInput.value || corFundoCTAInput.value}`;
+        popupCTA333.style.color = e.corTextoCTA;
+        popupCTA333.style.backgroundColor = e.corFundoCTA;
+        popupCTA333.style.border = `1px solid ${e.corBordaCTA || e.corFundoCTA}`;
 
         // Botão fechar com cor própria (BotaoLimpar.CorTexto): contornado, sem fundo
-        const corFechar333 = corBtnFecharInput.value || "#1E33DE";
+        const corFechar333 = e.corBotaoFechar || "#1E33DE";
         btnFechar333.style.color = corFechar333;
         btnFechar333.style.backgroundColor = "transparent";
         btnFechar333.style.border = `1px solid ${corFechar333}`;
@@ -522,6 +605,21 @@ document.addEventListener("DOMContentLoaded", function () {
         // Layout 333: seção de tag/ícone
         tagIconeSection.style.display = tipoLayout === "333" ? "block" : "none";
 
+        // Layout 333: campos de tamanho/cor escondidos (estilo travado) e texto rico
+        const travado = estiloTravado333();
+        document.querySelectorAll(".estiloEditavel").forEach(function (el) {
+            if (el === fundoSection) return; // tratada abaixo (também some no 335)
+            el.style.display = travado ? "none" : "";
+        });
+        if (travado) fundoSection.style.display = "none";
+        document.querySelectorAll("#tituloSection .formGrid3, #subtituloSection .formGrid3").forEach(function (grid) {
+            grid.classList.toggle("estiloTravado", travado);
+        });
+        document.getElementById("avisoEstilo333").style.display = travado ? "block" : "none";
+        document.querySelectorAll(".richTextBar").forEach(function (barra) {
+            barra.style.display = tipoLayout === "333" ? "flex" : "none";
+        });
+
         updatePreview();
     }
 
@@ -536,18 +634,24 @@ document.addEventListener("DOMContentLoaded", function () {
         campoColor.value = valor;
     }
 
+    // Cores e tamanhos padrão do layout 333 (PADROES_333)
+    function aplicarEstiloPadrao333() {
+        definirCor(corInicioInput, corInicioColorInput, PADROES_333.corInicio);
+        definirCor(corFimInput, corFimColorInput, PADROES_333.corFim);
+        definirCor(corTituloInput, corTituloColorInput, PADROES_333.corTitulo);
+        definirCor(corSubtituloInput, corSubtituloColorInput, PADROES_333.corSubtitulo);
+        definirCor(corTextoCTAInput, corTextoCTAColorInput, PADROES_333.corTextoCTA);
+        definirCor(corFundoCTAInput, corFundoCTAColorInput, PADROES_333.corFundoCTA);
+        definirCor(corBordaCTAInput, corBordaCTAColorInput, PADROES_333.corBordaCTA);
+        definirCor(corBtnFecharInput, corBtnFecharColorInput, PADROES_333.corBotaoFechar);
+        tamanhoTituloSelect.value = PADROES_333.tamanhoTitulo;
+        tamanhoSubtituloSelect.value = PADROES_333.tamanhoSubtitulo;
+    }
+
     // Valores padrão do novo layout 333: fundo branco, textos escuros e CTA azul
     function aplicarPadroesLayout333() {
-        definirCor(corInicioInput, corInicioColorInput, "#ffffff");
-        definirCor(corFimInput, corFimColorInput, "#ffffff");
-        definirCor(corTituloInput, corTituloColorInput, "#000000");
-        definirCor(corSubtituloInput, corSubtituloColorInput, "#000000");
-        definirCor(corTextoCTAInput, corTextoCTAColorInput, "#ffffff");
-        definirCor(corFundoCTAInput, corFundoCTAColorInput, "#1E33DE");
-        definirCor(corBordaCTAInput, corBordaCTAColorInput, "#1E33DE");
+        aplicarEstiloPadrao333();
         textoBtnFecharInput.value = "Agora Não";
-        definirCor(corBtnFecharInput, corBtnFecharColorInput, "#1E33DE");
-        tamanhoTituloSelect.value = "50";
     }
 
     function updateLinkTypesVisibility() {
@@ -636,6 +740,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 showModal("Erro", "O subtítulo não pode ultrapassar 90 caracteres!");
                 return false;
             }
+            if (tipoLayout === "333") {
+                // Texto rico só no subtítulo
+                const invalidas = tagsNaoPermitidas(subtituloInput.value);
+                if (invalidas.length) {
+                    showModal("Erro", "O subtítulo tem tag HTML não permitida: " + invalidas.join(" ") + ". Use só " + TAGS_TEXTO_RICO + ".");
+                    return false;
+                }
+            }
             if (textoCTAInput.value.length === 0) {
                 showModal("Erro", "É necessário informar o texto do botão CTA.");
                 return false;
@@ -712,13 +824,31 @@ document.addEventListener("DOMContentLoaded", function () {
         let corInicioFinal = tipoLayout === "335" ? "" : corInicioInput.value;
         let corFimFinal = tipoLayout === "335" ? "" : corFimInput.value;
 
+        let tamanhoTituloForm = tamanhoTituloSelect.value;
+        let tamanhoSubtituloForm = tamanhoSubtituloSelect.value;
+        let corBotaoFecharFinal = corBtnFecharInput.value;
+
+        // 333 com estilo travado: cores e tamanhos sempre os padrões
+        if (estiloTravado333()) {
+            corTituloFinal = PADROES_333.corTitulo;
+            corSubtituloFinal = PADROES_333.corSubtitulo;
+            corTextoCTAFinal = PADROES_333.corTextoCTA;
+            corFundoCTAFinal = PADROES_333.corFundoCTA;
+            corBordaCTAFinal = PADROES_333.corBordaCTA;
+            corInicioFinal = PADROES_333.corInicio;
+            corFimFinal = PADROES_333.corFim;
+            corBotaoFecharFinal = PADROES_333.corBotaoFechar;
+            tamanhoTituloForm = PADROES_333.tamanhoTitulo;
+            tamanhoSubtituloForm = PADROES_333.tamanhoSubtitulo;
+        }
+
         let setTamanhoTitulo = "1";
-        if (tamanhoTituloSelect.value === "50") setTamanhoTitulo = "2";
-        else if (tamanhoTituloSelect.value === "65") setTamanhoTitulo = "3";
+        if (tamanhoTituloForm === "50") setTamanhoTitulo = "2";
+        else if (tamanhoTituloForm === "65") setTamanhoTitulo = "3";
 
         let setTamanhoSubtitulo = "1";
-        if (tamanhoSubtituloSelect.value === "28") setTamanhoSubtitulo = "2";
-        else if (tamanhoSubtituloSelect.value === "32") setTamanhoSubtitulo = "3";
+        if (tamanhoSubtituloForm === "28") setTamanhoSubtitulo = "2";
+        else if (tamanhoSubtituloForm === "32") setTamanhoSubtitulo = "3";
 
         const tipoLink = tipoLinkSelect.value;
         let idCATFinal = "";
@@ -761,7 +891,6 @@ document.addEventListener("DOMContentLoaded", function () {
         // Layout 333: ícone/tag no Complemento
         const iconeFinal = tipoLayout === "333" ? obterIconeTag() : "";
         const textoTagFinal = tipoLayout === "333" ? removerCaracteresIndesejados(obterTextoTag()) : "";
-        const corBotaoFecharFinal = corBtnFecharInput.value;
 
         const imagemBase64 = hdfAcao ? hdfAcao.value : ""; // Pega a imagem Base64 já convertida
 
@@ -1088,108 +1217,24 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const DEVICE_H = 876; // 844 de tela + bordas
         const LAYOUT_W = 428; // 422 do aparelho + botões laterais
-        const MARGEM = 16; // folga acima/abaixo do aparelho
-        const ALTURA_MINIMA = 420; // nunca reduz abaixo disso (janelas muito baixas)
-        const ACOMPANHAR_A_PARTIR_DE = 1024; // mesma quebra do layout em duas colunas (styles.css)
+        const MARGEM_VERTICAL = 32; // folga para o aparelho caber inteiro na janela
+        const ALTURA_MINIMA = 420; // nunca reduz abaixo disso (janelas muito baixas rolam)
 
-        // Em telas largas o aparelho acompanha a rolagem só dentro da coluna do
-        // preview: gruda no topo da área visível e solta quando o formulário acaba,
-        // sem sobrepor a interface do sistema ao redor.
-        // Feito em JS (translateY) e não com position: sticky porque, dentro da
-        // master page do sistema, um ancestral com overflow quebra o sticky.
-        // Para descontar um cabeçalho FIXO do sistema, defina no CSS do sistema:
-        //   :root { --mockup-topo: 96px; }
-        const secao = outer.closest(".previewSection") || outer.parentElement;
-        let rolador = null; // contêiner que rola a página (null = a própria janela)
-        let deslocamentoBase = 0; // topo natural do aparelho dentro da seção
-        let acompanhar = false;
-        let agendado = false;
-
-        function acharRolador() {
-            for (let e = secao.parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
-                const oy = getComputedStyle(e).overflowY;
-                if (/(auto|scroll|overlay)/.test(oy) && e.scrollHeight > e.clientHeight + 1) return e;
-            }
-            return null;
-        }
-
-        function margemTopo() {
-            const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mockup-topo"));
-            return isNaN(v) ? MARGEM : v;
-        }
-
-        // Faixa vertical da tela em que o aparelho pode ficar visível
-        function areaVisivel() {
-            let topo = 0;
-            let base = window.innerHeight;
-            if (rolador) {
-                const r = rolador.getBoundingClientRect();
-                topo = Math.max(topo, r.top);
-                base = Math.min(base, r.bottom);
-            }
-            return { topo: topo + margemTopo(), base: base - MARGEM };
-        }
-
-        function posicionar() {
-            agendado = false;
-            if (!acompanhar) {
-                outer.style.transform = "";
-                return;
-            }
-            const s = secao.getBoundingClientRect();
-            const alturaAparelho = outer.offsetHeight;
-            const topoNatural = s.top + deslocamentoBase;
-            const maximo = Math.max(0, s.bottom - alturaAparelho - topoNatural); // não passa do fim da coluna
-            const desejado = areaVisivel().topo - topoNatural;
-            const y = Math.min(Math.max(desejado, 0), maximo);
-            outer.style.transform = y > 0 ? `translateY(${y}px)` : "";
-        }
-
-        function agendarPosicao() {
-            if (agendado) return;
-            agendado = true;
-            requestAnimationFrame(posicionar);
-        }
-
-        // A tela interna continua 390x844; o aparelho inteiro é reduzido para caber
-        // na largura da coluna e na altura visível (notebooks com escala 125%/150%).
         function ajustarEscala() {
             const disponivel = outer.clientWidth;
             if (disponivel <= 0) return;
-            acompanhar = window.innerWidth >= ACOMPANHAR_A_PARTIR_DE;
-            rolador = acharRolador();
-            const area = areaVisivel();
-            const alturaVisivel = acompanhar ? area.base - area.topo : window.innerHeight - MARGEM * 2;
-            const escala = Math.min(1, disponivel / LAYOUT_W, Math.max(alturaVisivel, ALTURA_MINIMA) / DEVICE_H);
+            // Também cabe na altura da janela (notebooks com escala 125%/150%)
+            const alturaDisponivel = Math.max(window.innerHeight - MARGEM_VERTICAL, ALTURA_MINIMA);
+            const escala = Math.min(1, disponivel / LAYOUT_W, alturaDisponivel / DEVICE_H);
             device.style.transform = `translateX(-50%) scale(${escala})`;
             outer.style.height = `${DEVICE_H * escala}px`;
-            outer.style.transform = "";
-            deslocamentoBase = outer.getBoundingClientRect().top - secao.getBoundingClientRect().top;
-            posicionar();
         }
 
         ajustarEscala();
         if (typeof ResizeObserver !== "undefined") {
-            const ro = new ResizeObserver(agendarAjuste);
-            ro.observe(outer);
-            ro.observe(secao); // formulário cresce/diminui (accordions)
+            new ResizeObserver(ajustarEscala).observe(outer);
         }
-        let ajusteAgendado = false;
-        function agendarAjuste() {
-            if (ajusteAgendado) return;
-            ajusteAgendado = true;
-            requestAnimationFrame(() => { ajusteAgendado = false; ajustarEscala(); });
-        }
-        window.addEventListener("resize", agendarAjuste);
-        // capture: recebe a rolagem da janela e de qualquer contêiner da master page
-        document.addEventListener("scroll", (e) => {
-            const alvo = e.target;
-            if (alvo && alvo.nodeType === 1 && alvo !== rolador && alvo.contains(secao)) {
-                agendarAjuste(); // a página rola dentro de um contêiner que não era o esperado
-                return;
-            }
-            agendarPosicao();
-        }, { capture: true, passive: true });
+        window.addEventListener("resize", ajustarEscala);
     })();
 
     // Relógio da barra de status do mockup
@@ -1548,6 +1593,22 @@ document.addEventListener("DOMContentLoaded", function () {
         textoBtnFecharInput.value = d.textoBtnFechar || "Fechar";
         if (d.corBtnFechar) definirCorImportada(corBtnFecharInput, corBtnFecharColorInput, d.corBtnFechar);
 
+        // 333 com estilo travado: cores e tamanhos do script dão lugar aos padrões
+        const avisosImportacao = [];
+        if (ESTILO_FIXO_333 && d.layout === "333") {
+            const mesmaCor = function (a, b) { return (a || "").toLowerCase() === (b || "").toLowerCase(); };
+            const coresDiferentes = ["corInicio", "corFim", "corTitulo", "corSubtitulo", "corTextoCTA", "corFundoCTA", "corBordaCTA"]
+                .some(function (k) { return d[k] && !mesmaCor(d[k], PADROES_333[k]); }) ||
+                (d.corBtnFechar && !mesmaCor(d.corBtnFechar, PADROES_333.corBotaoFechar));
+            const tamanhosDiferentes =
+                tamanhoTituloSelect.value !== PADROES_333.tamanhoTitulo ||
+                tamanhoSubtituloSelect.value !== PADROES_333.tamanhoSubtitulo;
+            if (coresDiferentes || tamanhosDiferentes) {
+                avisosImportacao.push("O script tinha cores ou tamanhos de fonte diferentes dos padrões do layout 333; foram trocados pelos padrões.");
+            }
+            aplicarEstiloPadrao333();
+        }
+
         // Tag e ícone (layout 333): sem ícone e sem texto = tag desativada
         const temTag = d.layout === "333" && Boolean(d.icone || d.textoTag);
         exibirTagCheckbox.checked = temTag;
@@ -1587,7 +1648,7 @@ document.addEventListener("DOMContentLoaded", function () {
         updateLinkTypesVisibility();
         updateManualInputsVisibility();
         updatePreview();
-        return [];
+        return avisosImportacao;
     }
 
     iniciarImportacaoScript("popup", ["335", "333", "334"], aplicarScriptImportadoPopup);

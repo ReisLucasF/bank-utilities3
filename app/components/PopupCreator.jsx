@@ -6,6 +6,7 @@ import AppHomeMock from "./AppHomeMock";
 import cardStyles from "/styles/CardCreator.module.css";
 import Popup333Preview, { useIconesPopup333 } from "./Popup333Preview";
 import ImportarScript from "./ImportarScript";
+import { BarraTextoRico, tagsNaoPermitidas, TAGS_TEXTO_RICO } from "./TextoRico";
 import { base64ParaArquivo, mapearNavegacao } from "./scriptAcaoParser";
 
 const LAYOUTS_POPUP = ["335", "333", "334"];
@@ -15,6 +16,24 @@ const TAMANHO_SUBTITULO_FORM = { 1: "22", 2: "28", 3: "32" };
 const ICONE_PADRAO_333 = "ic_base_stethoscope.svg";
 
 // Regras da imagem por layout (mesmas do ACO/Popup/script.js)
+// Layout 333: tamanhos de fonte e cores travados nos padrões abaixo.
+// Os campos de tamanho e de cor somem do formulário e o script sai sempre
+// com estes valores (também ao importar um script 333 com outros valores).
+// Se a regra mudar, troque ESTILO_FIXO_333 para false: os campos voltam.
+const ESTILO_FIXO_333 = true;
+const PADROES_333 = {
+  corInicio: "#ffffff",
+  corFim: "#ffffff",
+  corTitulo: "",
+  corSubtitulo: "",
+  corTextoCTA: "#ffffff",
+  corFundoCTA: "#1E33DE",
+  corBordaCTA: "#1E33DE",
+  corBtnFechar: "#1E33DE",
+  tamanhoTitulo: "50", // Médio -> TamanhoTitulo 2
+  tamanhoSubtitulo: "22", // Pequeno -> TamanhoSubtitulo 1
+};
+
 const LIMITE_IMAGEM_KB = 100;
 const REGRAS_IMAGEM_POPUP = {
   335: { largura: 660, altura: 1267, exata: false }, // no máximo
@@ -83,6 +102,22 @@ const PopupCreator = () => {
   const [exibirTag, setExibirTag] = useState(true);
   const bibliotecaIcones = useIconesPopup333(); // public/icones-popup/icones.json
 
+  const estiloTravado = ESTILO_FIXO_333 && tipoLayout === "333";
+  const subtituloInputRef = useRef(null);
+
+  const aplicarPadroes333 = () => {
+    setCorInicio(PADROES_333.corInicio);
+    setCorFim(PADROES_333.corFim);
+    setCorTitulo(PADROES_333.corTitulo);
+    setCorSubtitulo(PADROES_333.corSubtitulo);
+    setCorTextoCTA(PADROES_333.corTextoCTA);
+    setCorFundoCTA(PADROES_333.corFundoCTA);
+    setCorBordaCTA(PADROES_333.corBordaCTA);
+    setCorBtnFechar(PADROES_333.corBtnFechar);
+    setTamanhoTitulo(PADROES_333.tamanhoTitulo);
+    setTamanhoSubtitulo(PADROES_333.tamanhoSubtitulo);
+  };
+
   // Função para verificar e ajustar campos baseado no tipo de layout
   const verificarLayout = () => {
     if (tipoLayout === "335") {
@@ -98,16 +133,8 @@ const PopupCreator = () => {
       setCorBordaCTA("");
     } else if (tipoLayout === "333") {
       // Novo layout 333: bottom sheet branco, textos escuros e CTA azul
-      setCorInicio("#ffffff");
-      setCorFim("#ffffff");
-      setCorTitulo("");
-      setCorSubtitulo("");
-      setCorTextoCTA("#ffffff");
-      setCorFundoCTA("#1E33DE");
-      setCorBordaCTA("#1E33DE");
+      aplicarPadroes333();
       setTextoBtnFechar("Agora Não");
-      setCorBtnFechar("#1E33DE");
-      setTamanhoTitulo("50");
     }
   };
 
@@ -160,8 +187,8 @@ const PopupCreator = () => {
 
   // Estados para controlar as seções abertas do accordion
   const [secaoAberta, setSecaoAberta] = useState({
-    informacoesBasicas: true,
-    tipoLayout: false,
+    tipoLayout: true, // primeiro escolhe o layout, depois imagem e número
+    informacoesBasicas: false,
     conteudoEstilo: false,
     configuracoesLink: false,
   });
@@ -339,6 +366,14 @@ const PopupCreator = () => {
           ? "14pt"
           : "13pt";
 
+    // 333 travado: o preview mostra sempre os padrões (18pt = Médio, 13pt = Pequeno)
+    const e333 = estiloTravado
+      ? PADROES_333
+      : {
+          corBtnFechar, corTitulo, corSubtitulo, corTextoCTA,
+          corFundoCTA, corBordaCTA, corInicio, corFim,
+        };
+
     switch (tipoLayout) {
       case "333": // Bottom sheet com imagem retangular superior
         return (
@@ -352,16 +387,16 @@ const PopupCreator = () => {
             subtitulo={subtitulo}
             textoCTA={textoCTA}
             textoBtnFechar={textoBtnFechar}
-            corBtnFechar={corBtnFechar}
-            corTitulo={corTitulo}
-            corSubtitulo={corSubtitulo}
-            corTextoCTA={corTextoCTA}
-            corFundoCTA={corFundoCTA}
-            corBordaCTA={corBordaCTA}
-            corInicio={corInicio}
-            corFim={corFim}
-            fontSizeTitle={fontSizeTitle}
-            fontSizeSubtitle={fontSizeSubtitle}
+            corBtnFechar={e333.corBtnFechar}
+            corTitulo={e333.corTitulo}
+            corSubtitulo={e333.corSubtitulo}
+            corTextoCTA={e333.corTextoCTA}
+            corFundoCTA={e333.corFundoCTA}
+            corBordaCTA={e333.corBordaCTA}
+            corInicio={e333.corInicio}
+            corFim={e333.corFim}
+            fontSizeTitle={estiloTravado ? "18pt" : fontSizeTitle}
+            fontSizeSubtitle={estiloTravado ? "13pt" : fontSizeSubtitle}
           />
         );
 
@@ -469,6 +504,25 @@ const PopupCreator = () => {
     setIconeManual("");
     setTextoTag(temTag ? d.textoTag : "");
 
+    // 333 com estilo travado: cores e tamanhos do script dão lugar aos padrões
+    if (ESTILO_FIXO_333 && d.layout === "333") {
+      const mesmaCor = (a, b) => (a || "").toLowerCase() === (b || "").toLowerCase();
+      const coresDiferentes = [
+        "corInicio", "corFim", "corTitulo", "corSubtitulo",
+        "corTextoCTA", "corFundoCTA", "corBordaCTA",
+      ].some((k) => d[k] && !mesmaCor(d[k], PADROES_333[k])) ||
+        (d.corBtnFechar && !mesmaCor(d.corBtnFechar, PADROES_333.corBtnFechar));
+      const tamanhosDiferentes =
+        (TAMANHO_TITULO_FORM[d.tamanhoTitulo] || PADROES_333.tamanhoTitulo) !== PADROES_333.tamanhoTitulo ||
+        (TAMANHO_SUBTITULO_FORM[d.tamanhoSubtitulo] || PADROES_333.tamanhoSubtitulo) !== PADROES_333.tamanhoSubtitulo;
+      if (coresDiferentes || tamanhosDiferentes) {
+        avisos.push(
+          "O script tinha cores ou tamanhos de fonte diferentes dos padrões do layout 333; foram trocados pelos padrões.",
+        );
+      }
+      aplicarPadroes333();
+    }
+
     const nav = mapearNavegacao(d, codigosLink, opcoesRedirecionamento);
     setTipoLink(nav.tipoLink);
     setLink(nav.link);
@@ -525,6 +579,17 @@ const PopupCreator = () => {
     if (!numeroAcao) {
       alert("É necessário informar o número de ação.");
       return;
+    }
+
+    if (tipoLayout === "333") {
+      // Texto rico só no subtítulo (o título é texto puro)
+      const invalidas = tagsNaoPermitidas(subtitulo);
+      if (invalidas.length) {
+        alert(
+          `O subtítulo tem tag HTML não permitida: ${invalidas.join(" ")}. Use só ${TAGS_TEXTO_RICO}.`,
+        );
+        return;
+      }
     }
 
     if (tipoLayout === "333" && exibirTag) {
@@ -584,14 +649,22 @@ const PopupCreator = () => {
           codigoFinal = codigoManual;
         }
 
+        // Cores e tamanhos que vão no script (333 travado: sempre os padrões)
+        const est = estiloTravado
+          ? PADROES_333
+          : {
+              corInicio, corFim, corTitulo, corSubtitulo, corTextoCTA,
+              corFundoCTA, corBordaCTA, corBtnFechar, tamanhoTitulo, tamanhoSubtitulo,
+            };
+
         // Definir tamanhos para o modelo JSON
         let setTamanhoTitulo = "1";
-        if (tamanhoTitulo === "50") setTamanhoTitulo = "2";
-        else if (tamanhoTitulo === "65") setTamanhoTitulo = "3";
+        if (est.tamanhoTitulo === "50") setTamanhoTitulo = "2";
+        else if (est.tamanhoTitulo === "65") setTamanhoTitulo = "3";
 
         let setTamanhoSubtitulo = "1";
-        if (tamanhoSubtitulo === "28") setTamanhoSubtitulo = "2";
-        else if (tamanhoSubtitulo === "32") setTamanhoSubtitulo = "3";
+        if (est.tamanhoSubtitulo === "28") setTamanhoSubtitulo = "2";
+        else if (est.tamanhoSubtitulo === "32") setTamanhoSubtitulo = "3";
 
         // Campos do Complemento exclusivos do layout 333 (ícone + tag)
         let iconeFinal = "";
@@ -633,24 +706,24 @@ const PopupCreator = () => {
                 .replace("${ImagemEmBase64}", imageBase64)
                 .replaceAll(/\${numeroAcao}/g, numeroAcao)
                 .replace(/\${titulo}/g, titulo)
-                .replace(/\${corInicio}/g, corInicio)
-                .replace(/\${corFim}/g, corFim)
-                .replace(/\${corTitulo}/g, corTitulo)
+                .replace(/\${corInicio}/g, est.corInicio)
+                .replace(/\${corFim}/g, est.corFim)
+                .replace(/\${corTitulo}/g, est.corTitulo)
                 .replace(/\${subtitulo}/g, subtitulo)
-                .replace(/\${corSubtitulo}/g, corSubtitulo)
+                .replace(/\${corSubtitulo}/g, est.corSubtitulo)
                 .replace(/\${textoCTA}/g, textoCTA)
                 .replace(/\${link}/g, linkValue)
                 .replace(/\${codigo}/g, codigoFinal)
-                .replace(/\${corTextoCTA}/g, corTextoCTA)
-                .replace(/\${corFundoCTA}/g, corFundoCTA)
-                .replace(/\${corBordaCTA}/g, corBordaCTA)
+                .replace(/\${corTextoCTA}/g, est.corTextoCTA)
+                .replace(/\${corFundoCTA}/g, est.corFundoCTA)
+                .replace(/\${corBordaCTA}/g, est.corBordaCTA)
                 .replace(/\${tipoLayout}/g, tipoLayout)
                 .replace("${idCAT}", idCATFinal)
                 .replace("${metodo}", metodo)
                 .replace("${tamanhotitulo}", setTamanhoTitulo)
                 .replace("${tamanhosubtitulo}", setTamanhoSubtitulo)
                 .replace("${textoBotaoFechar}", textoBtnFechar)
-                .replace("${corBotaoFechar}", corBtnFechar)
+                .replace("${corBotaoFechar}", est.corBtnFechar)
                 .replace("${complementoIcone}", () => complementoIcone);
 
               // Criar e baixar o arquivo
@@ -693,7 +766,44 @@ const PopupCreator = () => {
             onImportar={importarScript}
           />
 
-          {/* Seção 1: Informações Básicas */}
+          {/* Seção 1: Tipo de Layout */}
+          <div className={styles.accordionItem}>
+            <button
+              type="button"
+              className={`${styles.accordionHeader} ${secaoAberta.tipoLayout ? styles.active : ""}`}
+              onClick={() => toggleSecao("tipoLayout")}
+            >
+              <h3 className={styles.accordionTitle}>Tipo de Layout</h3>
+              <ChevronDown
+                className={`${styles.accordionIcon} ${secaoAberta.tipoLayout ? styles.rotated : ""}`}
+              />
+            </button>
+
+            {secaoAberta.tipoLayout && (
+              <div className={styles.accordionContent}>
+                <select
+                  id="tipoLayout"
+                  className={styles.formSelect}
+                  value={tipoLayout}
+                  onChange={(e) => setTipoLayout(e.target.value)}
+                >
+                  <option value="335">
+                    POPUP COM IMAGEM LIVRE (TEXTOS JÁ FIXOS NA IMAGEM)
+                  </option>
+                  <option value="333">
+                    POPUP COM IMAGEM SUPERIOR (RETANGULAR) - TAG COM ÍCONE,
+                    TÍTULO, SUBTÍTULO, TEXTO CTA (BOTÃO)
+                  </option>
+                  <option value="334">
+                    POPUP COM IMAGEM INFERIOR - TÍTULO, SUBTÍTULO, TEXTO CTA
+                    (BOTÃO)
+                  </option>
+                </select>
+              </div>
+            )}
+          </div>
+
+          {/* Seção 2: Informações Básicas */}
           <div className={styles.accordionItem}>
             <button
               type="button"
@@ -772,43 +882,6 @@ const PopupCreator = () => {
                     </span>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
-
-          {/* Seção 2: Tipo de Layout */}
-          <div className={styles.accordionItem}>
-            <button
-              type="button"
-              className={`${styles.accordionHeader} ${secaoAberta.tipoLayout ? styles.active : ""}`}
-              onClick={() => toggleSecao("tipoLayout")}
-            >
-              <h3 className={styles.accordionTitle}>Tipo de Layout</h3>
-              <ChevronDown
-                className={`${styles.accordionIcon} ${secaoAberta.tipoLayout ? styles.rotated : ""}`}
-              />
-            </button>
-
-            {secaoAberta.tipoLayout && (
-              <div className={styles.accordionContent}>
-                <select
-                  id="tipoLayout"
-                  className={styles.formSelect}
-                  value={tipoLayout}
-                  onChange={(e) => setTipoLayout(e.target.value)}
-                >
-                  <option value="335">
-                    POPUP COM IMAGEM LIVRE (TEXTOS JÁ FIXOS NA IMAGEM)
-                  </option>
-                  <option value="333">
-                    POPUP COM IMAGEM SUPERIOR (RETANGULAR) - TAG COM ÍCONE,
-                    TÍTULO, SUBTÍTULO, TEXTO CTA (BOTÃO)
-                  </option>
-                  <option value="334">
-                    POPUP COM IMAGEM INFERIOR - TÍTULO, SUBTÍTULO, TEXTO CTA
-                    (BOTÃO)
-                  </option>
-                </select>
               </div>
             )}
           </div>
@@ -908,9 +981,15 @@ const PopupCreator = () => {
                   className={styles.contentSection}
                   style={{ display: tipoLayout === "335" ? "none" : "block" }}
                 >
+                  {estiloTravado && (
+                    <p className={styles.avisoEstiloFixo}>
+                      No layout 333 as cores e os tamanhos de fonte são fixos
+                      (padrão do layout).
+                    </p>
+                  )}
                   <h4 className={styles.contentSectionTitle}>Título</h4>
-                  <div className={styles.formGrid3}>
-                    <div className={styles.col2}>
+                  <div className={estiloTravado ? undefined : styles.formGrid3}>
+                    <div className={estiloTravado ? undefined : styles.col2}>
                       <label htmlFor="titulo" className={styles.formLabel}>
                         Texto do Título
                       </label>
@@ -923,6 +1002,8 @@ const PopupCreator = () => {
                         onChange={(e) => setTitulo(e.target.value)}
                       />
                     </div>
+                    {!estiloTravado && (
+                    <>
                     <div>
                       <label htmlFor="tamanhoT" className={styles.formLabel}>
                         Tamanho
@@ -961,6 +1042,8 @@ const PopupCreator = () => {
                         />
                       </div>
                     </div>
+                    </>
+                    )}
                   </div>
                 </div>
 
@@ -970,8 +1053,8 @@ const PopupCreator = () => {
                   style={{ display: tipoLayout === "335" ? "none" : "block" }}
                 >
                   <h4 className={styles.contentSectionTitle}>Subtítulo</h4>
-                  <div className={styles.formGrid3}>
-                    <div className={styles.col2}>
+                  <div className={estiloTravado ? undefined : styles.formGrid3}>
+                    <div className={estiloTravado ? undefined : styles.col2}>
                       <label htmlFor="subtitulo" className={styles.formLabel}>
                         Texto do Subtítulo
                       </label>
@@ -982,8 +1065,18 @@ const PopupCreator = () => {
                         placeholder="Escreva um subtítulo"
                         value={subtitulo}
                         onChange={(e) => setSubtitulo(e.target.value)}
+                        ref={subtituloInputRef}
                       />
+                      {tipoLayout === "333" && (
+                        <BarraTextoRico
+                          inputRef={subtituloInputRef}
+                          valor={subtitulo}
+                          onChange={setSubtitulo}
+                        />
+                      )}
                     </div>
+                    {!estiloTravado && (
+                    <>
                     <div>
                       <label htmlFor="tamanhoS" className={styles.formLabel}>
                         Tamanho
@@ -1025,6 +1118,8 @@ const PopupCreator = () => {
                         />
                       </div>
                     </div>
+                    </>
+                    )}
                   </div>
                 </div>
 
@@ -1049,6 +1144,8 @@ const PopupCreator = () => {
                       onChange={(e) => setTextoCTA(e.target.value)}
                     />
                   </div>
+                  {!estiloTravado && (
+                  <>
                   <div className={styles.formGrid3}>
                     <div className={styles.formGroup}>
                       <label htmlFor="corTextoCTA" className={styles.formLabel}>
@@ -1120,12 +1217,17 @@ const PopupCreator = () => {
                       />
                     </div>
                   </div>
+                  </>
+                  )}
                 </div>
 
                 {/* Cores de Fundo */}
                 <div
                   className={styles.contentSection}
-                  style={{ display: tipoLayout === "335" ? "none" : "block" }}
+                  style={{
+                    display:
+                      tipoLayout === "335" || estiloTravado ? "none" : "block",
+                  }}
                 >
                   <h4 className={styles.contentSectionTitle}>Cores de Fundo</h4>
                   <div className={styles.formGrid}>
@@ -1198,6 +1300,7 @@ const PopupCreator = () => {
                         onChange={(e) => setTextoBtnFechar(e.target.value)}
                       />
                     </div>
+                    {!estiloTravado && (
                     <div className={styles.formGroup}>
                       <label
                         htmlFor="corBtnFechar"
@@ -1224,6 +1327,7 @@ const PopupCreator = () => {
                         />
                       </div>
                     </div>
+                    )}
                   </div>
                 </div>
               </div>

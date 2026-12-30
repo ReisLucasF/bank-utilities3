@@ -18,8 +18,8 @@
             <div class="accordionItem">
                 <button type="button"
                     class="accordionHeader active"
-                    data-section="informacoesBasicas">
-                    <h3 class="accordionTitle">Informações Básicas</h3>
+                    data-section="tipoLayout">
+                    <h3 class="accordionTitle">Tipo de Layout</h3>
                     <svg xmlns="http://www.w3.org/2000/svg"
                         width="20"
                         height="20"
@@ -34,53 +34,7 @@
                     </svg>
                 </button>
 
-                <div class="accordionContent" id="informacoesBasicas">
-                    <div class="formGrid">
-                        <div class="formGroup">
-                            <label for="numeroAcao" class="formLabel">Número de Ação</label>
-                            <input type="number"
-                                id="numeroAcao"
-                                class="formInput"
-                                placeholder="0000"
-                                required />
-                        </div>
-
-                        <div class="formGroup">
-                            <label for="imagem" class="formLabel">Imagem</label>
-                            <div class="fileUploadContainer">
-                                <label for="imagem" class="fileUploadButton">Selecionar imagem</label>
-                                <input type="file"
-                                    id="imagem"
-                                    name="imagem"
-                                    accept=".png, .jpeg, .jpg"
-                                    class="fileInput" />
-                            </div>
-                            <span class="statusArquivo" id="statusArquivo">Nenhum arquivo selecionado</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="accordionItem">
-                <button type="button"
-                    class="accordionHeader"
-                    data-section="tipoLayout">
-                    <h3 class="accordionTitle">Tipo de Layout</h3>
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        class="accordionIcon">
-                        <path d="M6 9l6 6 6-6" />
-                    </svg>
-                </button>
-
-                <div class="accordionContent" id="tipoLayout" style="display: none">
+                <div class="accordionContent" id="tipoLayout">
                     <label for="selecionarLayout" class="formLabel">Tipo de Layout</label>
                     <select id="selecionarLayout" class="formSelect">
                         <option value="319">Cartão com imagem à esquerda - título, subtítulo e CTA à
@@ -108,6 +62,52 @@
                                 (sem CTA)
                         </option>
                     </select>
+                </div>
+            </div>
+
+            <div class="accordionItem">
+                <button type="button"
+                    class="accordionHeader"
+                    data-section="informacoesBasicas">
+                    <h3 class="accordionTitle">Informações Básicas</h3>
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="accordionIcon">
+                        <path d="M6 9l6 6 6-6" />
+                    </svg>
+                </button>
+
+                <div class="accordionContent" id="informacoesBasicas" style="display: none">
+                    <div class="formGrid">
+                        <div class="formGroup">
+                            <label for="numeroAcao" class="formLabel">Número de Ação</label>
+                            <input type="number"
+                                id="numeroAcao"
+                                class="formInput"
+                                placeholder="0000"
+                                required />
+                        </div>
+
+                        <div class="formGroup">
+                            <label for="imagem" class="formLabel">Imagem</label>
+                            <div class="fileUploadContainer">
+                                <label for="imagem" class="fileUploadButton">Selecionar imagem</label>
+                                <input type="file"
+                                    id="imagem"
+                                    name="imagem"
+                                    accept=".png, .jpeg, .jpg"
+                                    class="fileInput" />
+                            </div>
+                            <span class="statusArquivo" id="statusArquivo">Nenhum arquivo selecionado</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 

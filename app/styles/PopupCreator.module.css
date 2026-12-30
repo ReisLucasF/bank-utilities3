@@ -637,9 +637,43 @@
   height: 100%;
 }
 
-/* Telas largas: o mockup (sticky) começa no topo da coluna do preview */
-@media (min-width: 1024px) {
-  .previewSection {
-    align-items: flex-start;
-  }
+/* Barra de texto rico (título/subtítulo do layout 333) */
+.richTextBar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.richTextBtn {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid #cbd5e0;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #2d3748;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.richTextBtn:hover {
+  background: #edf2f7;
+}
+
+.richTextDica {
+  margin-left: 6px;
+  font-size: 12px;
+  color: #718096;
+}
+
+.avisoEstiloFixo {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #ebf4ff;
+  color: #2c5282;
+  font-size: 13px;
 }

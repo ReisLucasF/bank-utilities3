@@ -17,13 +17,13 @@
                 <button type="button" id="btnAbrirImportar" class="importarFaixaBotao">Importar .txt</button>
             </div>
             <div id="importarAvisos" class="importarAvisos" style="display: none"></div>
-            <!-- Seção 1: Informações Básicas -->
+            <!-- Seção 1: Tipo de Layout -->
             <div class="accordionItem">
                 <button
                     type="button"
                     class="accordionHeader active"
-                    data-section="informacoesBasicas">
-                    <h3 class="accordionTitle">Informações Básicas</h3>
+                    data-section="tipoLayout">
+                    <h3 class="accordionTitle">Tipo de Layout</h3>
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
                         width="20"
@@ -39,7 +39,43 @@
                     </svg>
                 </button>
 
-                <div class="accordionContent" id="informacoesBasicas">
+                <div class="accordionContent" id="tipoLayout">
+                    <select id="selecionarLayout" class="formSelect">
+                        <option value="335">POPUP COM IMAGEM LIVRE (TEXTOS JÁ FIXOS NA IMAGEM)
+                        </option>
+                        <option value="333">POPUP COM IMAGEM SUPERIOR (RETANGULAR) - TAG COM ÍCONE, TÍTULO, SUBTÍTULO, TEXTO CTA
+                  (BOTÃO)
+                        </option>
+                        <option value="334">POPUP COM IMAGEM INFERIOR - TÍTULO, SUBTÍTULO, TEXTO CTA
+                  (BOTÃO)
+                        </option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Seção 2: Informações Básicas -->
+            <div class="accordionItem">
+                <button
+                    type="button"
+                    class="accordionHeader"
+                    data-section="informacoesBasicas">
+                    <h3 class="accordionTitle">Informações Básicas</h3>
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="accordionIcon">
+                        <path d="M6 9l6 6 6-6" />
+                    </svg>
+                </button>
+
+                <div class="accordionContent" id="informacoesBasicas" style="display: none">
                     <div class="formGrid">
                         <div class="formGroup">
                             <label for="numeroAcao" class="formLabel">
@@ -81,42 +117,6 @@
                             <span class="statusArquivo" id="regraImagem" style="display: block; color: #718096"></span>
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <!-- Seção 2: Tipo de Layout -->
-            <div class="accordionItem">
-                <button
-                    type="button"
-                    class="accordionHeader"
-                    data-section="tipoLayout">
-                    <h3 class="accordionTitle">Tipo de Layout</h3>
-                    <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        class="accordionIcon">
-                        <path d="M6 9l6 6 6-6" />
-                    </svg>
-                </button>
-
-                <div class="accordionContent" id="tipoLayout" style="display: none">
-                    <select id="selecionarLayout" class="formSelect">
-                        <option value="335">POPUP COM IMAGEM LIVRE (TEXTOS JÁ FIXOS NA IMAGEM)
-                        </option>
-                        <option value="333">POPUP COM IMAGEM SUPERIOR (RETANGULAR) - TAG COM ÍCONE, TÍTULO, SUBTÍTULO, TEXTO CTA
-                  (BOTÃO)
-                        </option>
-                        <option value="334">POPUP COM IMAGEM INFERIOR - TÍTULO, SUBTÍTULO, TEXTO CTA
-                  (BOTÃO)
-                        </option>
-                    </select>
                 </div>
             </div>
 
@@ -174,6 +174,9 @@
 
                     <!-- Título -->
                     <div id="tituloSection" class="contentSection">
+                        <!-- Layout 333: cores e tamanhos travados (ESTILO_FIXO_333 no script.js) -->
+                        <p id="avisoEstilo333" class="avisoEstiloFixo" style="display: none">
+                            No layout 333 as cores e os tamanhos de fonte são fixos (padrão do layout).</p>
                         <h4 class="contentSectionTitle">Título</h4>
                         <div class="formGrid3">
                             <div class="col2">
@@ -186,7 +189,7 @@
                                     placeholder="Escreva um título"
                                     value="Escreva um título" />
                             </div>
-                            <div>
+                            <div class="estiloEditavel">
                                 <label for="tamanhoTitulo" class="formLabel">Tamanho</label>
                                 <select id="tamanhoTitulo" class="formSelect">
                                     <option value="65">Grande</option>
@@ -194,7 +197,7 @@
                                     <option value="40">Pequeno</option>
                                 </select>
                             </div>
-                            <div>
+                            <div class="estiloEditavel">
                                 <label for="corTitulo" class="formLabel">
                                     Cor do Título</label>
                                 <div class="colorInputWrapper">
@@ -227,8 +230,15 @@
                                     class="formInput"
                                     placeholder="Escreva um subtítulo"
                                     value="Escreva um subtítulo" />
+                                <div class="richTextBar" data-alvo="subtitulo" style="display: none">
+                                    <button type="button" class="richTextBtn" data-abre="&lt;b&gt;" data-fecha="&lt;/b&gt;" title="Negrito: &lt;b&gt;texto&lt;/b&gt;" style="font-weight: 700">B</button>
+                                    <button type="button" class="richTextBtn" data-abre="&lt;i&gt;" data-fecha="&lt;/i&gt;" title="Itálico: &lt;i&gt;texto&lt;/i&gt;" style="font-style: italic">I</button>
+                                    <button type="button" class="richTextBtn" data-abre="&lt;u&gt;" data-fecha="&lt;/u&gt;" title="Sublinhado: &lt;u&gt;texto&lt;/u&gt;" style="text-decoration: underline">U</button>
+                                    <button type="button" class="richTextBtn" data-abre="&lt;br&gt;" data-fecha="" title="Quebra de linha: &lt;br&gt;">&#8629;</button>
+                                    <span class="richTextDica">Aceita &lt;b&gt;, &lt;i&gt;, &lt;u&gt; e &lt;br&gt;</span>
+                                </div>
                             </div>
-                            <div>
+                            <div class="estiloEditavel">
                                 <label for="tamanhoSubtitulo" class="formLabel">
                                     Tamanho</label>
                                 <select id="tamanhoSubtitulo" class="formSelect">
@@ -237,7 +247,7 @@
                                     <option value="32">Grande</option>
                                 </select>
                             </div>
-                            <div>
+                            <div class="estiloEditavel">
                                 <label for="corSubtitulo" class="formLabel">
                                     Cor do Subtítulo</label>
                                 <div class="colorInputWrapper">
@@ -269,7 +279,7 @@
                                 placeholder="Escreva a CTA"
                                 value="Escreva a CTA" />
                         </div>
-                        <div class="formGrid3">
+                        <div class="formGrid3 estiloEditavel">
                             <div class="formGroup">
                                 <label for="corTextoCTA" class="formLabel">
                                     Cor do Texto</label>
@@ -305,7 +315,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div>
+                        <div class="estiloEditavel">
                             <label for="corBordaCTA" class="formLabel">
                                 Cor da Borda</label>
                             <div class="colorInputWrapper">
@@ -325,7 +335,7 @@
                     </div>
 
                     <!-- Cores de Fundo -->
-                    <div id="fundoSection" class="contentSection">
+                    <div id="fundoSection" class="contentSection estiloEditavel">
                         <h4 class="contentSectionTitle">Cores de Fundo</h4>
                         <div class="formGrid">
                             <div class="formGroup">
@@ -379,7 +389,7 @@
                                     placeholder="Fechar"
                                     value="Fechar" />
                             </div>
-                            <div id="corBtnFecharGroup" class="formGroup">
+                            <div id="corBtnFecharGroup" class="formGroup estiloEditavel">
                                 <label for="corBtnFechar" class="formLabel">
                                     Cor do Texto</label>
                                 <div class="colorInputWrapper">

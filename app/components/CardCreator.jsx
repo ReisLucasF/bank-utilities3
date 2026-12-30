@@ -74,8 +74,8 @@ const CardCreator = () => {
 
   // Estados para controlar as seções abertas do accordion
   const [secaoAberta, setSecaoAberta] = useState({
-    informacoesBasicas: true,
-    tipoLayout: false,
+    tipoLayout: true, // primeiro escolhe o layout, depois imagem e número
+    informacoesBasicas: false,
     conteudoCores: false,
     configuracoesLink: false,
   });
@@ -511,7 +511,68 @@ const CardCreator = () => {
             onImportar={importarScript}
           />
 
-          {/* Seção 1: Informações Básicas */}
+          {/* Seção 1: Tipo de Layout */}
+          <div className={styles.accordionItem}>
+            <button
+              type="button"
+              className={`${styles.accordionHeader} ${secaoAberta.tipoLayout ? styles.active : ""}`}
+              onClick={() => toggleSecao("tipoLayout")}
+            >
+              <h3 className={styles.accordionTitle}>Tipo de Layout</h3>
+              <ChevronDown
+                className={`${styles.accordionIcon} ${secaoAberta.tipoLayout ? styles.rotated : ""}`}
+              />
+            </button>
+
+            {secaoAberta.tipoLayout && (
+              <div className={styles.accordionContent}>
+                <label htmlFor="tipoLayout" className={styles.formLabel}>
+                  Tipo de Layout
+                </label>
+                <select
+                  id="tipoLayout"
+                  className={styles.formSelect}
+                  value={tipoLayout}
+                  onChange={(e) => setTipoLayout(e.target.value)}
+                >
+                  <option value="319">
+                    Cartão com imagem à esquerda - título, subtítulo e CTA à
+                    direita
+                  </option>
+                  <option value="320">
+                    Cartão com imagem à esquerda - título e CTA à direita (sem
+                    subtítulo)
+                  </option>
+                  <option value="321">
+                    Cartão com imagem à esquerda - subtítulo e CTA à direita
+                    (sem título)
+                  </option>
+                  <option value="271">
+                    Cartão com imagem à esquerda - título e subtítulo à direita
+                    (sem CTA)
+                  </option>
+                  <option value="322">
+                    Cartão com imagem à direita - título, subtítulo e CTA à
+                    esquerda
+                  </option>
+                  <option value="323">
+                    Cartão com imagem à direita - título e CTA à esquerda (sem
+                    subtítulo)
+                  </option>
+                  <option value="324">
+                    Cartão com imagem à direita - subtítulo e CTA à esquerda
+                    (sem título)
+                  </option>
+                  <option value="275">
+                    Cartão com imagem à direita - título e subtítulo à esquerda
+                    (sem CTA)
+                  </option>
+                </select>
+              </div>
+            )}
+          </div>
+
+          {/* Seção 2: Informações Básicas */}
           <div className={styles.accordionItem}>
             <button
               type="button"
@@ -570,67 +631,6 @@ const CardCreator = () => {
                     </span>
                   </div>
                 </div>
-              </div>
-            )}
-          </div>
-
-          {/* Seção 2: Tipo de Layout */}
-          <div className={styles.accordionItem}>
-            <button
-              type="button"
-              className={`${styles.accordionHeader} ${secaoAberta.tipoLayout ? styles.active : ""}`}
-              onClick={() => toggleSecao("tipoLayout")}
-            >
-              <h3 className={styles.accordionTitle}>Tipo de Layout</h3>
-              <ChevronDown
-                className={`${styles.accordionIcon} ${secaoAberta.tipoLayout ? styles.rotated : ""}`}
-              />
-            </button>
-
-            {secaoAberta.tipoLayout && (
-              <div className={styles.accordionContent}>
-                <label htmlFor="tipoLayout" className={styles.formLabel}>
-                  Tipo de Layout
-                </label>
-                <select
-                  id="tipoLayout"
-                  className={styles.formSelect}
-                  value={tipoLayout}
-                  onChange={(e) => setTipoLayout(e.target.value)}
-                >
-                  <option value="319">
-                    Cartão com imagem à esquerda - título, subtítulo e CTA à
-                    direita
-                  </option>
-                  <option value="320">
-                    Cartão com imagem à esquerda - título e CTA à direita (sem
-                    subtítulo)
-                  </option>
-                  <option value="321">
-                    Cartão com imagem à esquerda - subtítulo e CTA à direita
-                    (sem título)
-                  </option>
-                  <option value="271">
-                    Cartão com imagem à esquerda - título e subtítulo à direita
-                    (sem CTA)
-                  </option>
-                  <option value="322">
-                    Cartão com imagem à direita - título, subtítulo e CTA à
-                    esquerda
-                  </option>
-                  <option value="323">
-                    Cartão com imagem à direita - título e CTA à esquerda (sem
-                    subtítulo)
-                  </option>
-                  <option value="324">
-                    Cartão com imagem à direita - subtítulo e CTA à esquerda
-                    (sem título)
-                  </option>
-                  <option value="275">
-                    Cartão com imagem à direita - título e subtítulo à esquerda
-                    (sem CTA)
-                  </option>
-                </select>
               </div>
             )}
           </div>
